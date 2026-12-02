@@ -1,0 +1,130 @@
+x-application: &application
+  image: ${COMPOSE_PROJECT_NAME:-apicius}-app:local
+  build: .
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+    DATABASE_URL: postgresql+psycopg://kbju:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/kbju
+    POSTGRES_PASSWORD: ""
+    POSTGRES_ADMIN_PASSWORD: ""
+    UPLOAD_DIR: /app/data/uploads
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+x-database: &database
+  image: ${COMPOSE_PROJECT_NAME:-apicius}-db:local
+  build:
+    context: .
+    dockerfile: Dockerfile.postgres
+
+services:
+  app:
+    <<: *application
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8088}:8000"
+    volumes:
+      - uploads:/app/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    command:
+      - sh
+      - -ec
+      - |
+        alembic upgrade head
+        if [ "$${BOOTSTRAP_SEEDS:-true}" = true ]; then
+          python -m app.seeds.load --bootstrap
+        fi
+        if [ "$${TRUST_PROXY_HEADERS:-false}" = true ]; then
+          set -- --proxy-headers --forwarded-allow-ips "$${FORWARDED_ALLOW_IPS:-127.0.0.1}"
+        else
+          set -- --no-proxy-headers
+        fi
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 "$$@" --no-server-header --no-access-log
+
+  bot:
+    <<: *application
+    profiles: [telegram]
+    stop_grace_period: 90s
+    volumes:
+      - uploads:/app/data/uploads
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.healthcheck", "telegram"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    command: python -m app.bot.main
+
+  maintenance:
+    <<: *application
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.healthcheck", "maintenance"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    command: python -m app.maintenance
+
+  postgres:
+    <<: *database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kbju
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      APICIUS_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/postgres-init.sh:/docker-entrypoint-initdb.d/10-apicius.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U kbju -d kbju"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backup:
+    <<: *database
+    profiles: [backups]
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGDATABASE: kbju
+      PGUSER: kbju
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+    volumes:
+      - ./scripts/backup.sh:/usr/local/bin/apicius-backup:ro
+      - backup_data:/backups
+      - uploads:/uploads:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /backups/.last-success && test $$(( $$(date +%s) - $$(stat -c %Y /backups/.last-success) )) -lt $$(( BACKUP_INTERVAL_SECONDS + 3600 ))"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 10m
+    command: ["/bin/bash", "/usr/local/bin/apicius-backup"]
+
+volumes:
+  postgres_data:
+  uploads:
+  backup_data:

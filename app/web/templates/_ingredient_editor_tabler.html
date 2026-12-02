@@ -1,0 +1,39 @@
+{% from "_ingredient_row_tabler.html" import ingredient_row with context %}
+{% from "_tabler_icon.html" import tabler_icon %}
+
+<section class="recipe-editor-section recipe-ingredient-card" aria-labelledby="ingredients-heading">
+  <div class="recipe-editor-section-heading recipe-ingredients-heading">
+    <h2 id="ingredients-heading">Ingredients</h2>
+    <span data-ingredient-count></span>
+    <span class="visually-hidden" data-row-status aria-live="polite"></span>
+  </div>
+  <p class="recipe-ingredient-basis">Nutrition shown for the weight you enter.</p>
+  <div class="ingredient-editor" data-ingredient-editor>
+    <div class="recipe-ingredient-grid-head" aria-hidden="true">
+      <span>Ingredient</span><span>Amount</span><span>Kcal</span><span>Protein</span><span>Fat</span><span>Carbs</span><span>Actions</span>
+    </div>
+    <div class="list-group list-group-flush" data-ingredient-body>
+      {% if ingredient_editor_rows %}
+        {% for ingredient in ingredient_editor_rows %}
+          {% set row_index = loop.index %}
+          {% set active_food = ingredient_editor_active_food_map.get(ingredient.food_item_id) if ingredient_editor_active_food_map else none %}
+          {% set referenced_food = ingredient_editor_referenced_food_map.get(ingredient.food_item_id) if ingredient_editor_referenced_food_map else none %}
+          {% set selected_food = active_food or referenced_food %}
+          {% set food_error = ingredient_editor_errors.get("ingredient_" ~ row_index ~ "_food") if ingredient_editor_errors else none %}
+          {% set mass_error = ingredient_editor_errors.get("ingredient_" ~ row_index ~ "_mass") if ingredient_editor_errors else none %}
+          {{ ingredient_row(ingredient, selected_food, row_index, food_error, mass_error) }}
+        {% endfor %}
+      {% endif %}
+    </div>
+    <p class="recipe-ingredient-empty" data-ingredient-empty{% if ingredient_editor_rows %} hidden{% endif %}>Start with a product from your food catalogue.</p>
+    <template data-row-template>
+      {{ ingredient_row(none, none, none, none, none, true) }}
+    </template>
+    <div class="recipe-add-ingredient-wrap">
+      <button type="button" class="btn btn-outline-secondary" data-add-ingredient>
+        {{ tabler_icon("plus") }}
+        <span data-add-ingredient-label>{{ "Add ingredient" if ingredient_editor_rows else "Add first ingredient" }}</span>
+      </button>
+    </div>
+  </div>
+</section>

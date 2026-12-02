@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-shell telegram-resolver-page">
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Telegram recipe</p>
+      <h1>Resolve {{ ingredient.raw_name }}</h1>
+      <p class="page-lede">Choose reviewed nutrition for {{ ingredient.mass_g }} g. The Telegram draft will continue automatically.</p>
+      {% if bot_url %}<a class="button-link secondary" href="{{ bot_url }}">Return to Telegram</a>{% endif %}
+    </div>
+  </section>
+
+  {% if resolved %}
+    <section class="panel"><p class="notice success">Food resolved. Continue in Telegram with <strong>/resume</strong>.</p>
+      {% if bot_url %}<a class="button" href="{{ bot_url }}">Return to Telegram</a>{% endif %}
+    </section>
+  {% else %}
+    <section class="panel">
+      <h2>Use a local food</h2>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="choice" value="local">
+        <label>Food
+          <select name="food_item_id" required>
+            <option value="">Choose food</option>
+            {% for food in foods %}<option value="{{ food.id }}">{{ food.emoji }} {{ food.canonical_name }}</option>{% endfor %}
+          </select>
+        </label>
+        <button type="submit">Use local food</button>
+      </form>
+    </section>
+
+    <section class="panel" data-fatsecret-resolver>
+      <h2>Search FatSecret</h2>
+      <div class="inline-form">
+        <label>Search <input type="search" value="{{ ingredient.raw_name }}" data-fatsecret-query></label>
+        <button type="button" class="secondary" data-fatsecret-search>Search</button>
+      </div>
+      <p data-fatsecret-status aria-live="polite"></p>
+      <div data-fatsecret-results></div>
+    </section>
+
+    <section class="panel">
+      <h2>Create food manually</h2>
+      <form method="post" class="grid-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="choice" value="manual">
+        <label>Name <input name="manual_name" value="{{ ingredient.raw_name }}" required></label>
+        <label>kcal / 100 g <input name="manual_kcal" type="number" min="0" step="0.01" required></label>
+        <label>Protein / 100 g <input name="manual_protein" type="number" min="0" step="0.01" required></label>
+        <label>Fat / 100 g <input name="manual_fat" type="number" min="0" step="0.01" required></label>
+        <label>Carbs / 100 g <input name="manual_carbs" type="number" min="0" step="0.01" required></label>
+        <button type="submit">Create and use food</button>
+      </form>
+    </section>
+    <script src="/static/telegram_food_resolver.js" defer></script>
+  {% endif %}
+</div>
+{% endblock %}

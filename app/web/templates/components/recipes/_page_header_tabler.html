@@ -1,0 +1,27 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+{% from "components/recipes/_status_tabler.html" import recipe_status_badge, recipe_archive_badge %}
+
+{% macro recipe_page_header(title, back_href=None, back_label=None, eyebrow=None, status=None, is_archived=False, breadcrumb_label=None, version_header=True, breadcrumb_current=None, header_class=None, row_class="align-items-center g-2", element="div") -%}
+<{{ element }} class="page-header recipe-page-header{% if header_class %} {{ header_class }}{% endif %}"{% if version_header %} data-version-header{% endif %}>
+  <div class="row {{ row_class }}">
+    <div class="col">
+      {% if back_href and back_label %}
+        {% if breadcrumb_label %}<nav class="recipe-page-breadcrumb" aria-label="{{ breadcrumb_label }}">{% endif %}
+        <a class="btn btn-link px-0 mb-1" href="{{ back_href }}">{{ tabler_icon("arrow-left") }} {{ back_label }}</a>
+        {% if breadcrumb_label %}<span class="visually-hidden" aria-current="page">{{ title }}</span></nav>{% endif %}
+      {% elif breadcrumb_current %}
+        <nav class="recipe-page-breadcrumb" aria-label="{{ breadcrumb_label or 'Breadcrumb' }}"><span class="text-secondary" aria-current="page">{{ breadcrumb_current }}</span></nav>
+      {% endif %}
+      {% if eyebrow %}<div class="text-secondary text-uppercase fw-semibold mb-1 recipe-page-eyebrow">{{ eyebrow }}</div>{% endif %}
+      <div class="d-flex align-items-center flex-wrap gap-2 recipe-page-title-line">
+        <h1 class="page-title mb-0">{{ title }}</h1>
+        {% if status is not none %}{{ recipe_status_badge(status) }}{% endif %}
+        {{ recipe_archive_badge(is_archived) }}
+      </div>
+      {{ caller("details") }}
+    </div>
+    {{ caller("actions") }}
+  </div>
+  {{ caller("after") }}
+</{{ element }}>
+{%- endmacro %}

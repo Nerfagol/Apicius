@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-shell admin-page">
+  <section class="page-header admin-header">
+    <div>
+      <p class="eyebrow">Admin</p>
+      <h1>Users</h1>
+      <p class="page-lede">Manage access without changing recipe data.</p>
+    </div>
+    <a class="button secondary" href="/admin/integrations">Integration health</a>
+  </section>
+
+  <section class="data-table-card admin-card mobile-card-table">
+    <div class="table-tools" data-table-filter="admin-users">
+      <label class="filter-control" for="admin-users-filter">Filter users
+        <input
+          id="admin-users-filter"
+          type="search"
+          aria-label="Search by name, username, Telegram ID, or role"
+          data-table-filter-input
+          autocomplete="off"
+        >
+      </label>
+      <span class="table-filter-status" data-table-filter-status aria-live="polite"></span>
+    </div>
+    <div class="table-wrap">
+      <table id="admin-users-table">
+        <thead><tr><th>Name</th><th>Telegram ID</th><th>Username</th><th>Role</th><th>Active</th><th></th></tr></thead>
+        <tbody>
+        {% for user in users %}
+          <tr data-filter-row>
+            <form method="post" action="/admin/users/{{ user.id }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <td data-label="Name">{{ user.display_name }}</td>
+              <td data-label="Telegram ID">{{ user.telegram_user_id }}</td>
+              <td data-label="Username">{{ user.username or "" }}</td>
+              <td data-label="Role">
+                <select name="role">
+                  {% for role in roles %}
+                    <option value="{{ role }}" {% if role == user.role.value %}selected{% endif %}>{{ role }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td data-label="Active"><input type="checkbox" name="is_active" value="true" {% if user.is_active %}checked{% endif %}></td>
+              <td data-label="Action">
+                <button type="submit" class="compact-button">Save</button>
+                <button
+                  type="submit"
+                  class="secondary compact-button"
+                  formaction="/admin/users/{{ user.id }}/revoke-sessions"
+                  formnovalidate
+                >Revoke sessions</button>
+              </td>
+            </form>
+          </tr>
+        {% endfor %}
+          <tr data-filter-empty hidden><td colspan="6">No matching users.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

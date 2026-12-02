@@ -1,0 +1,70 @@
+{% macro recipe_summary_metrics(version, include_weight=True, compact=False) -%}
+{% if compact %}
+<div class="recipe-family-nutrition{% if not include_weight %} recipe-family-nutrition-per-100g-only{% endif %}">
+  {% if include_weight %}
+  <dl class="recipe-family-weight">
+    <div>
+      <dt>Weight</dt>
+      <dd>{% if version %}{{ version.final_weight_g }} g{% else %}&mdash;{% endif %}</dd>
+    </div>
+  </dl>
+  {% endif %}
+  <div class="recipe-family-macros">
+    <dl class="recipe-summary-metrics recipe-summary-metrics-compact" aria-label="Nutrition per 100 g">
+      <div><dt>kcal</dt><dd>{% if version %}{{ "%.0f"|format(version.kcal_per_100g) }}{% else %}&mdash;{% endif %}</dd></div>
+      <div><dt>Protein</dt><dd>{% if version %}{{ "%.1f"|format(version.protein_per_100g) }} g{% else %}&mdash;{% endif %}</dd></div>
+      <div><dt>Fat</dt><dd>{% if version %}{{ "%.1f"|format(version.fat_per_100g) }} g{% else %}&mdash;{% endif %}</dd></div>
+      <div><dt>Carbs</dt><dd>{% if version %}{{ "%.1f"|format(version.carbs_per_100g) }} g{% else %}&mdash;{% endif %}</dd></div>
+    </dl>
+  </div>
+</div>
+{% else %}
+<dl class="recipe-summary-metrics">
+  {% if include_weight %}<div><dt>Weight</dt><dd>{{ version.final_weight_g }} g</dd></div>{% endif %}
+  <div><dt>kcal</dt><dd>{{ "%.0f"|format(version.kcal_per_100g) }}</dd></div>
+  <div><dt>Protein</dt><dd>{{ "%.1f"|format(version.protein_per_100g) }} g</dd></div>
+  <div><dt>Fat</dt><dd>{{ "%.1f"|format(version.fat_per_100g) }} g</dd></div>
+  <div><dt>Carbs</dt><dd>{{ "%.1f"|format(version.carbs_per_100g) }} g</dd></div>
+</dl>
+{% endif %}
+{%- endmacro %}
+
+{% macro recipe_nutrition_overview(version, live=False, totals_dialog_id=None) -%}
+{% set kcal_value = version.kcal_per_100g if version else 0 %}
+{% set protein_value = version.protein_per_100g if version else 0 %}
+{% set fat_value = version.fat_per_100g if version else 0 %}
+{% set carbs_value = version.carbs_per_100g if version else 0 %}
+<section class="card card-sm recipe-editor-nutrition-preview{% if live %} draft-live-metrics{% endif %}"{% if live %} data-draft-live-metrics{% endif %} aria-label="Nutrition per 100 g">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Per 100 g</h2>
+      {% if live %}<p class="small text-secondary mb-0" data-live-preview-status aria-live="polite">Preview updates as you edit.</p>{% endif %}
+    </div>
+    {% if totals_dialog_id %}
+      <div class="card-actions">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-recipe-totals-open aria-haspopup="dialog" aria-controls="{{ totals_dialog_id }}">Recipe totals</button>
+      </div>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <div class="row g-2 recipe-nutrition-grid">
+      <div class="col-6 col-md-3"{% if live %} data-live-metric="kcal"{% endif %} data-macro-value="{{ "%.0f"|format(kcal_value) }}" data-macro-scale="500">
+        <div class="small text-secondary">Kcal</div><div class="fs-2 fw-bold"{% if live %} data-live-metric-value{% endif %}>{{ "%.0f"|format(kcal_value) }}</div>
+        <div class="progress progress-sm mt-1 macro-bar" aria-hidden="true"><div class="progress-bar macro-bar-fill"></div></div>
+      </div>
+      <div class="col-6 col-md-3"{% if live %} data-live-metric="protein"{% endif %} data-macro-value="{{ "%.1f"|format(protein_value) }}" data-macro-scale="50">
+        <div class="small text-secondary">Protein</div><div class="fs-2 fw-bold"{% if live %} data-live-metric-value{% endif %}>{{ "%.1f"|format(protein_value) }}</div>
+        <div class="progress progress-sm mt-1 macro-bar" aria-hidden="true"><div class="progress-bar macro-bar-fill"></div></div>
+      </div>
+      <div class="col-6 col-md-3"{% if live %} data-live-metric="fat"{% endif %} data-macro-value="{{ "%.1f"|format(fat_value) }}" data-macro-scale="50">
+        <div class="small text-secondary">Fat</div><div class="fs-2 fw-bold"{% if live %} data-live-metric-value{% endif %}>{{ "%.1f"|format(fat_value) }}</div>
+        <div class="progress progress-sm mt-1 macro-bar" aria-hidden="true"><div class="progress-bar macro-bar-fill"></div></div>
+      </div>
+      <div class="col-6 col-md-3"{% if live %} data-live-metric="carbs"{% endif %} data-macro-value="{{ "%.1f"|format(carbs_value) }}" data-macro-scale="50">
+        <div class="small text-secondary">Carbs</div><div class="fs-2 fw-bold"{% if live %} data-live-metric-value{% endif %}>{{ "%.1f"|format(carbs_value) }}</div>
+        <div class="progress progress-sm mt-1 macro-bar" aria-hidden="true"><div class="progress-bar macro-bar-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+{%- endmacro %}

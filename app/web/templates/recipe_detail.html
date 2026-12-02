@@ -1,0 +1,173 @@
+{% extends "base_tabler.html" %}
+{% from "_tabler_icon.html" import tabler_icon %}
+{% from "components/recipes/_page_header_tabler.html" import recipe_page_header %}
+{% from "components/recipes/_organization_tabler.html" import recipe_organization_chips, recipe_organization_trigger %}
+{% from "components/recipes/_version_item_tabler.html" import recipe_version_item with context %}
+{% from "components/recipes/_organization_dialog_tabler.html" import recipe_organization_dialog %}
+{% from "components/recipes/_confirm_dialogs_tabler.html" import version_delete_dialog %}
+
+{% block body_class %} recipe-ui recipe-history{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="/static/recipe_history_tabler.css?v=8269c52d3053">{% endblock %}
+{% block page_scripts %}<script src="/static/recipe_history.js?v=bc5fc438b70c" defer></script>{% endblock %}
+
+{% block content %}
+{% set can_mutate = current_user.role.value in ["admin", "member"] %}
+{% macro metric_value(value, precision) -%}
+  {%- if value is none -%}—{%- elif precision == 0 -%}{{ "%.0f"|format(value) }}{%- else -%}{{ "%.1f"|format(value) }}{%- endif -%}
+{%- endmacro %}
+
+<div class="container-xl recipe-history-page" data-recipe-history data-sort-default="version" data-sort-direction-default="desc">
+  {% call(region) recipe_page_header(family.title, "/recipes", "Back to recipes", eyebrow="Recipe family", is_archived=family.is_archived, breadcrumb_label="Breadcrumb", version_header=False, header_class="recipe-history-family-header" ~ (" has-actions" if can_mutate else "")) %}
+    {% if region == "details" %}
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-2 recipe-history-category">
+        <span class="badge bg-purple-lt text-purple-lt-fg" data-recipe-category>{{ family.category }}</span>
+      </div>
+      <div class="recipe-history-organization-meta">
+        {{ recipe_organization_chips(family, live=True) }}
+      </div>
+    {% elif region == "actions" and can_mutate %}
+      <div class="col-auto ms-auto d-print-none align-self-start recipe-history-header-actions">
+        {{ recipe_organization_trigger(family) }}
+      </div>
+    {% endif %}
+  {% endcall %}
+
+  <section class="card recipe-history-card" aria-labelledby="recipe-history-title">
+    <div class="card-header recipe-history-card-header">
+      <div>
+        <div class="recipe-history-title-line">
+          <h2 class="card-title" id="recipe-history-title">Version history</h2>
+          <span class="badge bg-secondary-lt text-secondary-lt-fg recipe-history-total">{{ family.versions|length }} {{ "version" if family.versions|length == 1 else "versions" }}</span>
+        </div>
+        <div class="text-secondary small">Review saved versions or compare what changed.</div>
+      </div>
+      <div class="card-actions">
+        {% if family.versions|length >= 2 %}
+          <a class="btn btn-outline-secondary compare-versions-link" href="/recipes/{{ family.id }}?from_version={{ family.versions[-2].id }}&amp;to_version={{ family.versions[-1].id }}#version-comparison">
+            {{ tabler_icon("arrows-diff") }} <span>Compare versions</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-body recipe-history-toolbar">
+      <label class="recipe-history-sort-field" for="versions-sort">
+        <span class="form-label mb-0">Sort</span>
+        <select class="form-select" id="versions-sort" data-catalog-sort-select>
+          <option value="version-desc" data-sort-key="version" data-sort-direction="desc">Newest version first</option>
+          <option value="version-asc" data-sort-key="version" data-sort-direction="asc">Oldest version first</option>
+          <option value="updated-desc" data-sort-key="updated" data-sort-direction="desc">Recently saved</option>
+          <option value="updated-asc" data-sort-key="updated" data-sort-direction="asc">Oldest saved</option>
+          <option value="kcal-desc" data-sort-key="kcal" data-sort-direction="desc">Calories: high to low</option>
+          <option value="kcal-asc" data-sort-key="kcal" data-sort-direction="asc">Calories: low to high</option>
+          <option value="protein-desc" data-sort-key="protein" data-sort-direction="desc">Protein: high to low</option>
+          <option value="protein-asc" data-sort-key="protein" data-sort-direction="asc">Protein: low to high</option>
+        </select>
+      </label>
+      <span class="visually-hidden" data-catalog-status aria-live="polite"></span>
+    </div>
+
+    <div class="recipe-history-ledger-head{% if can_mutate %} has-actions{% endif %}" aria-hidden="true">
+      <span>Version</span><span>Status</span><span>Last saved</span>
+      <span class="recipe-history-ledger-metrics"><span>Weight</span><span>kcal</span><span>Protein</span><span>Fat</span><span>Carbs</span></span>
+      {% if can_mutate %}<span></span>{% endif %}
+    </div>
+    <ol class="list-group list-group-flush list-unstyled mb-0 recipe-history-list{% if can_mutate %} has-actions{% endif %}" data-history-list>
+      {% for version in family.versions|reverse %}
+        {{ recipe_version_item(family, version, can_mutate) }}
+      {% endfor %}
+    </ol>
+  </section>
+
+  {% if comparison %}
+  <section class="card recipe-comparison-card" id="version-comparison" data-version-comparison tabindex="-1" aria-labelledby="version-comparison-title">
+    <div class="card-header recipe-comparison-heading">
+      <div>
+        <div class="text-secondary text-uppercase fw-semibold small mb-1">What changed?</div>
+        <h2 class="card-title" id="version-comparison-title">Compare versions</h2>
+        <p class="text-secondary mb-0">Review nutrition, ingredient weights, and instructions before choosing a version.</p>
+      </div>
+      <div class="card-actions"><a class="btn btn-outline-secondary comparison-close-link" href="/recipes/{{ family.id }}">Close comparison</a></div>
+    </div>
+    <div class="card-body recipe-comparison-body">
+      <form method="get" action="/recipes/{{ family.id }}#version-comparison" class="recipe-comparison-form">
+        <label class="form-label" for="comparison-from-version">From
+          <select class="form-select" id="comparison-from-version" name="from_version" aria-label="Earlier recipe version">
+            {% for version in family.versions %}
+              <option value="{{ version.id }}"{% if comparison.left.id == version.id %} selected{% endif %}>v{{ version.version_number }} · {{ version.status.value }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <span class="recipe-comparison-arrow" aria-hidden="true">→</span>
+        <label class="form-label" for="comparison-to-version">To
+          <select class="form-select" id="comparison-to-version" name="to_version" aria-label="Later recipe version">
+            {% for version in family.versions %}
+              <option value="{{ version.id }}"{% if comparison.right.id == version.id %} selected{% endif %}>v{{ version.version_number }} · {{ version.status.value }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary">Compare</button>
+      </form>
+
+      <div class="comparison-version-labels" aria-label="Selected recipe versions">
+        <a class="btn btn-outline-secondary" href="/versions/{{ comparison.left.id }}">v{{ comparison.left.version_number }}</a>
+        <span class="text-secondary">compared with</span>
+        <a class="btn btn-outline-secondary" href="/versions/{{ comparison.right.id }}">v{{ comparison.right.version_number }}</a>
+      </div>
+
+      <div class="comparison-metric-grid" aria-label="Nutrition comparison">
+        {% for metric in comparison.metrics %}
+          <article class="card card-sm comparison-metric">
+            <div class="card-body">
+              <h3 class="small text-secondary mb-2">{{ metric.label }}</h3>
+              <div class="comparison-metric-values" aria-label="{{ metric.label }}: {{ metric_value(metric.left, metric.precision) }} to {{ metric_value(metric.right, metric.precision) }} {{ metric.unit }}">
+                <strong>{{ metric_value(metric.left, metric.precision) }}</strong>
+                <span aria-hidden="true">→</span>
+                <strong>{{ metric_value(metric.right, metric.precision) }}</strong>
+              </div>
+              <div class="small text-secondary mt-1">{{ metric.unit }} · <span class="comparison-delta{% if metric.delta and metric.delta > 0 %} is-positive{% elif metric.delta and metric.delta < 0 %} is-negative{% endif %}">{% if metric.delta is none %}no delta{% elif metric.delta > 0 %}+{% endif %}{{ metric_value(metric.delta, metric.precision) }}</span></div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="comparison-detail-grid">
+        <section class="comparison-ingredients" aria-labelledby="comparison-ingredients-title">
+          <h3 class="h3" id="comparison-ingredients-title">Ingredient changes</h3>
+          {% if comparison.ingredients %}
+          <table class="table table-vcenter comparison-ingredient-list">
+            <thead><tr><th>Ingredient</th><th>v{{ comparison.left.version_number }}</th><th>v{{ comparison.right.version_number }}</th><th>Change</th></tr></thead>
+            <tbody>
+            {% for ingredient in comparison.ingredients %}
+              <tr class="comparison-ingredient-row is-{{ ingredient.change }}">
+                <th scope="row">{{ ingredient.name }}</th>
+                <td data-label="v{{ comparison.left.version_number }}">{{ "%.1f"|format(ingredient.left_mass_g) }} g</td>
+                <td data-label="v{{ comparison.right.version_number }}">{{ "%.1f"|format(ingredient.right_mass_g) }} g</td>
+                <td data-label="Change"><span class="badge bg-secondary-lt text-secondary-lt-fg comparison-change-badge">{{ ingredient.change }}{% if ingredient.delta_g != 0 %} · {% if ingredient.delta_g > 0 %}+{% endif %}{{ "%.1f"|format(ingredient.delta_g) }} g{% endif %}</span></td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+            <p class="text-secondary">No ingredients recorded in these versions.</p>
+          {% endif %}
+        </section>
+
+        <section class="comparison-instructions" aria-labelledby="comparison-instructions-title">
+          <h3 class="h3" id="comparison-instructions-title">Instructions</h3>
+          <div class="comparison-instruction-pair">
+            <article class="card card-sm"><div class="card-body"><h4 class="small text-secondary">v{{ comparison.left.version_number }}</h4><p class="mb-0">{{ comparison.left.comment or "No instructions" }}</p></div></article>
+            <article class="card card-sm"><div class="card-body"><h4 class="small text-secondary">v{{ comparison.right.version_number }}</h4><p class="mb-0">{{ comparison.right.comment or "No instructions" }}</p></div></article>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if can_mutate %}
+    {{ recipe_organization_dialog(family, recipe_planning_labels, csrf_token) }}
+    {{ version_delete_dialog(csrf_token) }}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,263 @@
+.instructions-topline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.instructions-topline > p {
+  margin: 0;
+  flex: 1 1 220px;
+  color: #5b6472;
+  font-size: 0.82rem;
+}
+.instructions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.instructions-actions .button {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+.editor-instructions .editor-toolbar .button[aria-pressed="true"],
+.instructions-expanded .editor-toolbar .button[aria-pressed="true"] {
+  color: #055a9f;
+  background: #dceeff;
+}
+.instructions-writing {
+  position: relative;
+  min-width: 0;
+}
+.editor-instructions .instructions-writing .editor-rich-text,
+.instructions-expanded .instructions-writing .editor-rich-text {
+  min-height: 224px;
+  padding: 16px;
+  font-size: 1rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 0 0 8px 8px;
+}
+.instructions-placeholder {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  color: #5b6472;
+  pointer-events: none;
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 55ch;
+}
+.editor-instructions .instructions-body .instructions-source,
+.instructions-expanded .instructions-source {
+  width: 100%;
+  min-height: 224px;
+  padding: 16px;
+  font-size: 1rem;
+  line-height: 1.7;
+  border-radius: 0 0 8px 8px;
+}
+.instructions-preview {
+  padding: 20px;
+  border: 1px solid #d5dde7;
+  border-radius: 8px;
+  min-height: 224px;
+  font-size: 1.15rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.instructions-preview > div {
+  max-width: 72ch;
+}
+.instructions-preview p {
+  margin: 0 0 16px;
+  white-space: pre-wrap;
+}
+.instructions-preview h2 {
+  font-size: 1.35rem;
+  margin: 24px 0 12px;
+}
+.instructions-preview h3 {
+  font-size: 1.15rem;
+  margin: 20px 0 12px;
+}
+.instructions-preview ul {
+  list-style: disc;
+  padding-left: 24px;
+  margin: 12px 0;
+}
+.instructions-preview ol {
+  list-style: decimal;
+  padding-left: 24px;
+  margin: 12px 0;
+}
+.instructions-preview li {
+  margin-block: 8px;
+}
+.instructions-expanded {
+  width: calc(100vw - 24px);
+  max-width: 1100px;
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.instructions-expanded > .dialog-heading {
+  flex-shrink: 0;
+}
+.instructions-expanded .instructions-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px;
+}
+.instructions-expanded .editor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.instructions-expanded .instructions-writing .editor-rich-text,
+.instructions-expanded .instructions-source,
+.instructions-expanded .instructions-preview {
+  min-height: 55dvh;
+}
+.instructions-expanded .editor-rich-text p {
+  margin-bottom: 12px;
+}
+.instructions-expanded .editor-rich-text h2,
+.instructions-expanded .editor-rich-text h3 {
+  margin-block: 16px 12px;
+}
+.instructions-expanded .editor-rich-text ul {
+  list-style: disc;
+  padding-left: 24px;
+}
+.instructions-expanded .editor-rich-text ol {
+  list-style: decimal;
+  padding-left: 24px;
+}
+.instructions-expanded .editor-rich-text:focus {
+  outline: 2px solid #0667b9;
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  .instructions-expanded {
+    padding: 16px;
+  }
+  .instructions-topline {
+    align-items: flex-start;
+  }
+  .instructions-topline > p {
+    flex-basis: 100%;
+  }
+}
+
+.instructions-style-select { display: none; }
+.instructions-expanded .instructions-done { margin-left: auto; }
+
+@media (max-width: 767px),
+  (pointer: coarse) and (max-width: 1023px) and (max-height: 600px) {
+  .dialog-content.instructions-expanded {
+    inset: auto 0 auto 0;
+    top: var(--editor-visible-top, 0px);
+    transform: none;
+    width: 100%;
+    height: var(--editor-visible-height, 100dvh);
+    max-height: var(--editor-visible-height, 100dvh);
+    padding: 8px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .instructions-expanded > .dialog-heading {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 0 4px;
+    align-items: center;
+  }
+  .instructions-expanded > .dialog-heading h2 {
+    font-size: 16px;
+    margin: 0;
+    max-width: calc(100vw - 120px);
+  }
+  .instructions-expanded > .dialog-heading p { display: none; }
+  .instructions-expanded .instructions-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 2px;
+  }
+  .instructions-expanded .instructions-topline {
+    position: absolute;
+    right: 56px;
+    top: 8px;
+    margin: 0;
+  }
+  .instructions-expanded .instructions-topline > p,
+  .instructions-expanded .instructions-action-label,
+  .instructions-expanded .editor-format-hint { display: none; }
+  .instructions-expanded .instructions-writing {
+    order: 1;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .instructions-expanded .instructions-writing .editor-rich-text {
+    min-height: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 6px;
+  }
+  .instructions-expanded .instructions-source,
+  .instructions-expanded .instructions-preview {
+    order: 1;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    font-size: 16px;
+  }
+  .instructions-expanded .editor-toolbar {
+    order: 2;
+    position: static;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 4px 0 0;
+    background: white;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+  }
+  .instructions-expanded .editor-toolbar .instructions-style-select {
+    display: block;
+    flex: 1;
+    width: 0;
+    min-width: 76px;
+    min-height: 44px;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .instructions-expanded .editor-toolbar .button {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 8px;
+  }
+  .instructions-expanded .editor-toolbar .button[data-format="formatBlock"],
+  .instructions-expanded .editor-toolbar .button[data-format="insertUnorderedList"],
+  .instructions-expanded .editor-toolbar .button[data-format="insertOrderedList"] {
+    display: none;
+  }
+  .instructions-expanded .editor-toolbar .instructions-done {
+    flex: 0 0 54px;
+    width: 54px;
+    min-width: 54px;
+    color: #0667b9;
+  }
+  .instructions-expanded .editor-source-text { display: none; }
+}

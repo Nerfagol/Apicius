@@ -1,0 +1,5 @@
+# Cache-busted web assets must have identical bytes on Windows and Linux.
+*.css text eol=lf
+*.js text eol=lf
+*.svg text eol=lf
+*.sh text eol=lf

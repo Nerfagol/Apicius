@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-hero">
+    <p class="eyebrow">Family KBJU</p>
+    <h1>Open your recipe dashboard</h1>
+    <p>Enter the one-time code from Telegram to manage foods, recipes, and confirmed nutrition cards.</p>
+  </div>
+  <form method="post" action="/login" class="auth-panel">
+    <input type="hidden" name="next" value="{{ next_path or '/' }}">
+    <label>Login code
+      <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autofocus>
+    </label>
+    <button type="submit">Continue</button>
+    {% if error %}
+      <p class="notice error" role="alert">{{ error }}</p>
+    {% endif %}
+    {% if request.query_params.get("magic") == "expired" %}
+      <p class="notice error" role="alert">That Telegram login link expired or was already used. Request a new link or enter a code.</p>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}

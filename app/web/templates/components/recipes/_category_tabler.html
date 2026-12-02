@@ -1,0 +1,55 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+
+{% set recipe_category_icon_ids = {
+  "All": "recipe-icon-all",
+  "Meat dishes": "recipe-icon-meat",
+  "Fish & seafood dishes": "recipe-icon-fish",
+  "Soups": "recipe-icon-soup",
+  "Salads": "recipe-icon-salad",
+  "Sides": "recipe-icon-side",
+  "Pasta & grains": "recipe-icon-grain",
+  "Baking": "recipe-icon-baking",
+  "Sweets & desserts": "recipe-icon-sweets",
+  "Snacks": "recipe-icon-snack",
+  "Sauces & condiments": "recipe-icon-sauce",
+  "Drinks": "recipe-icon-drink",
+  "Other": "recipe-icon-other"
+} %}
+
+{% macro recipe_category_icon_id(category) -%}{{ recipe_category_icon_ids.get(category, "recipe-icon-other") }}{%- endmacro %}
+
+{% macro recipe_category_sprite() -%}
+<svg class="recipe-category-icon-sprite" aria-hidden="true" width="0" height="0">
+  <defs>
+    <symbol id="recipe-icon-all" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="recipe-icon-meat" viewBox="0 0 24 24"><path d="M7.5 5.5c3.4-2.2 8.5-.9 10.6 2.3 2.5 3.8.4 8.6-3.8 10.3-3.8 1.5-8.2.2-9.8-2.9-1.4-2.7-.3-7.6 3-9.7Z"/><circle cx="14.5" cy="9.5" r="2.2"/></symbol>
+    <symbol id="recipe-icon-fish" viewBox="0 0 24 24"><path d="M4 12s3.2-5 8.5-5c3 0 5.2 1.6 7.5 5-2.3 3.4-4.5 5-7.5 5C7.2 17 4 12 4 12Z"/><path d="m4 12-2.5-3v6L4 12Zm11-1h.01"/></symbol>
+    <symbol id="recipe-icon-soup" viewBox="0 0 24 24"><path d="M4 11h16c0 5-3.6 8-8 8s-8-3-8-8Z"/><path d="M7 21h10M8 8c-1-1-.8-2.2.2-3.2M12 8c-1-1-.8-2.2.2-3.2M16 8c-1-1-.8-2.2.2-3.2"/></symbol>
+    <symbol id="recipe-icon-salad" viewBox="0 0 24 24"><path d="M4 12h16c0 4.4-3.6 8-8 8s-8-3.6-8-8Z"/><path d="M7 11c.4-3.2 2.2-5 5-6-.1 2.9-1.8 5-5 6Zm6 0c.8-2.7 2.7-4.1 5.5-4.2-.5 2.5-2.3 4-5.5 4.2Z"/></symbol>
+    <symbol id="recipe-icon-side" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M10 11h4M12 9v6"/></symbol>
+    <symbol id="recipe-icon-grain" viewBox="0 0 24 24"><path d="M12 21V5M12 8c-3 0-4.5-1.5-4.5-4 3 0 4.5 1.5 4.5 4Zm0 4c-3 0-4.5-1.5-4.5-4 3 0 4.5 1.5 4.5 4Zm0 4c-3 0-4.5-1.5-4.5-4 3 0 4.5 1.5 4.5 4Zm0-6c3 0 4.5-1.5 4.5-4-3 0-4.5 1.5-4.5 4Zm0 4c3 0 4.5-1.5 4.5-4-3 0-4.5 1.5-4.5 4Z"/></symbol>
+    <symbol id="recipe-icon-baking" viewBox="0 0 24 24"><path d="m5 8 11 11M8 5l11 11M5.5 4.5l14 14"/><path d="M3.5 8.5 8.5 3.5M15.5 20.5l5-5"/></symbol>
+    <symbol id="recipe-icon-sweets" viewBox="0 0 24 24"><path d="M5 10h14v10H5zM5 14h14M8 10c0-2.2 1.8-4 4-4s4 1.8 4 4M12 6V3"/><path d="M11 3h2"/></symbol>
+    <symbol id="recipe-icon-snack" viewBox="0 0 24 24"><path d="m6 9 2 12h8l2-12H6Z"/><path d="M7 9c-1.7-1.7-.6-4.5 1.8-4.5.7-2 3.6-2 4.3 0 2.3-.8 4.2 1.8 2.8 3.7M10 9l1 12M14 9l-1 12"/></symbol>
+    <symbol id="recipe-icon-sauce" viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v9c0 1.1-.9 2-2 2H9c-1.1 0-2-.9-2-2v-9l2-3V3Z"/><path d="M9 7h6M9 13h6v4H9z"/></symbol>
+    <symbol id="recipe-icon-drink" viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7Z"/><path d="m14 7 3-5M8 11h9"/></symbol>
+    <symbol id="recipe-icon-other" viewBox="0 0 24 24"><path d="M4 17h16M6 17c0-5 2.7-8 6-8s6 3 6 8M12 9V6M10 6h4"/><path d="M3 20h18"/></symbol>
+  </defs>
+</svg>
+{%- endmacro %}
+
+{% macro recipe_category_icon(category) -%}
+<svg class="recipe-category-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#{{ recipe_category_icon_ids.get(category, 'recipe-icon-other') }}" data-category-icon-use></use></svg>
+{%- endmacro %}
+
+{% macro recipe_category_badge(family) -%}
+<span class="recipe-category-badge">
+  {{ recipe_category_icon(family.category) }} <span data-category-display>{{ family.category }}</span>
+</span>
+{%- endmacro %}
+
+{% macro recipe_category_filter(category, active=False) -%}
+<button type="button" class="btn btn-sm recipe-category-filter" data-category-value="{{ '' if category == 'All' else category }}" aria-pressed="{{ 'true' if active else 'false' }}">
+  {{ recipe_category_icon(category) }} <span>{{ category }}</span>
+</button>
+{%- endmacro %}

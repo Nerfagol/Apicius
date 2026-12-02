@@ -1,0 +1,18 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Published OAuth 1.0 reference vectors"
+condition = "AND"
+paths = ['''(^|/)tests/test_fatsecret_oauth1\.py$''']
+regexTarget = "line"
+regexes = [
+  '''^\s*token="nnch734d00sl2jdk",\s*$''',
+  '''^\s*token_secret="pfkkdhi9sl3r4s00",\s*$''',
+  '''^\s*assert 'oauth_token="nnch734d00sl2jdk"' in header\s*$''',
+  '''^\s*assert 'oauth_signature="tR3%2BTy81lMeYAr%2FFid0kMTYa%2FWM%3D"' in header\s*$''',
+  '''^\s*assert 'oauth_signature="tR3\+Ty81lMeYAr/Fid0kMTYa/WM="' in header\s*$''',
+]

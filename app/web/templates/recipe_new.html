@@ -1,0 +1,20 @@
+{% extends "base_tabler.html" %}
+{% block viewport_interactive_widget %}, interactive-widget=resizes-content{% endblock %}
+{% block body_class %} recipe-editor recipe-editor-focus{% endblock %}
+{% block surface_contract %}
+<!--
+THESIS: A calm, tool-like recipe workspace where ingredients and grams stay central.
+OWN-WORLD: Tabler azure, compact ruled sections, direct controls, and measured nutrition typography.
+STORY: Identify the recipe, assemble ingredients, set cooked yield, write instructions, then save with the live estimate in view.
+FIRST VIEWPORT: Name, category, and the first ingredient are visible immediately; the save dock is persistent without covering content.
+FORM: Pinned Stitch mobile editor and chooser references; established product world, no concept seed required.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="/static/recipe_editor_tabler.css?v=e84a8050debe">{% endblock %}
+{% block page_scripts %}<script src="/static/app.js?v=b01ac3a970d4" defer></script><script src="/static/recipe_editor_image.js?v=487cd20eed65" defer></script>{% endblock %}
+{% block content %}
+  {% set is_draft = false %}
+  {% set is_confirmed = false %}
+  {% include "_version_edit_tabler.html" %}
+{% endblock %}

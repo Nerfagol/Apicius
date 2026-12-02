@@ -1,0 +1,9 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+
+{% macro recipe_empty_state(icon, title, body) -%}
+<div class="empty recipe-empty-state">
+  <div class="empty-icon">{{ tabler_icon(icon) }}</div>
+  <p class="empty-title">{{ title }}</p>
+  <p class="empty-subtitle text-secondary">{{ body }}</p>
+</div>
+{%- endmacro %}

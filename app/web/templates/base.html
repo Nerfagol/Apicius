@@ -1,0 +1,12 @@
+{% extends "base_tabler.html" %}
+
+{# Compatibility shell for non-recipe routes. It intentionally keeps the historic block names. #}
+{% block body_class %} product-ui{% if not current_user %} is-auth-screen{% endif %}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="/static/app.css?v=28b1bc617846">
+{% endblock %}
+
+{% block page_scripts %}
+  <script src="/static/app.js?v=b01ac3a970d4" defer></script>
+{% endblock %}

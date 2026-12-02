@@ -1,0 +1,32 @@
+{% extends "base_tabler.html" %}
+{% block viewport_interactive_widget %}{% if edit_mode %}, interactive-widget=resizes-content{% endif %}{% endblock %}
+{% block body_class %}{% if edit_mode %} recipe-editor{% else %} recipe-ui recipe-version-read{% endif %}{% endblock %}
+{% block surface_contract %}{% if edit_mode %}
+<!--
+THESIS: A calm, tool-like recipe workspace where ingredients and grams stay central.
+OWN-WORLD: Tabler azure, compact ruled sections, direct controls, and measured nutrition typography.
+STORY: Identify the recipe, assemble ingredients, set cooked yield, write instructions, then save with the live estimate in view.
+FIRST VIEWPORT: Name, category, and the first ingredient are visible immediately; the save dock is persistent without covering content.
+FORM: Pinned Stitch mobile editor and chooser references; established product world, no concept seed required.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+{% endif %}{% endblock %}
+{% block page_styles %}
+  {% if edit_mode %}<link rel="stylesheet" href="/static/recipe_editor_tabler.css?v=e84a8050debe">{% else %}<link rel="stylesheet" href="/static/recipe_version_read_tabler.css?v=2dbf353e9b9d">{% endif %}
+{% endblock %}
+{% block page_scripts %}
+  {% if edit_mode %}<script src="/static/app.js?v=b01ac3a970d4" defer></script><script src="/static/recipe_editor_image.js?v=487cd20eed65" defer></script>{% else %}<script src="/static/recipe_version_read.js?v=22a5aba7e8c6" defer></script>{% endif %}
+{% endblock %}
+{% block content %}
+{% set can_mutate = current_user.role.value in ["admin", "member"] %}
+{% set is_confirmed = version.status.value == "confirmed" %}
+{% set is_draft = version.status.value == "draft" %}
+{% set fatsecret_success = fatsecret_export and fatsecret_export.status.value == "success" and fatsecret_export.fatsecret_food_id %}
+{% set draft_errors = draft_form.errors if draft_form else {} %}
+
+{% if edit_mode %}
+  {% include "_version_edit_tabler.html" %}
+{% else %}
+  {% include "_version_read_tabler.html" %}
+{% endif %}
+{% endblock %}

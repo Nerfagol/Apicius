@@ -1,0 +1,188 @@
+{% extends "base_tabler.html" %}
+{% from "_tabler_icon.html" import tabler_icon %}
+{% from "components/recipes/_category_tabler.html" import recipe_category_sprite, recipe_category_icon, recipe_category_icon_id, recipe_category_filter %}
+{% from "components/recipes/_family_item_tabler.html" import recipe_family_item with context %}
+{% from "components/recipes/_organization_dialog_tabler.html" import recipe_catalogue_organization_dialog %}
+{% from "components/recipes/_confirm_dialogs_tabler.html" import archive_dialog, copy_dialog, family_delete_dialog %}
+{% from "components/recipes/_empty_state_tabler.html" import recipe_empty_state %}
+{% from "components/recipes/_image_dialog_tabler.html" import recipe_image_dialog %}
+{% from "components/recipes/_page_header_tabler.html" import recipe_page_header %}
+
+{% block body_class %} recipe-ui recipe-catalogue{% endblock %}
+{% block page_styles %}
+  <link rel="stylesheet" href="/static/recipe_catalog_tabler.css?v=2e4f7ccad720">
+{% endblock %}
+{% block page_scripts %}
+  <script src="/static/recipe_catalog.js?v=8532629b3139" defer></script>
+{% endblock %}
+
+{% block content %}
+{% set can_mutate = current_user.role.value in ["admin", "member"] %}
+{{ recipe_category_sprite() }}
+
+<div class="container-xl recipe-catalogue-page" data-recipe-catalogue data-catalog data-sort-default="updated" data-sort-direction-default="desc"{% if cover_focus_family %} data-cover-focus-family="{{ cover_focus_family }}"{% endif %}>
+  {% call(slot) recipe_page_header(
+    "Create and manage recipes",
+    eyebrow="Recipe catalogue",
+    breadcrumb_label="Breadcrumb",
+    version_header=False,
+    breadcrumb_current="Recipes",
+    header_class="recipe-catalogue-header",
+    row_class="align-items-end g-3",
+    element="header"
+  ) %}
+    {% if slot == "details" %}
+      <p class="text-secondary mt-2 mb-0 recipe-catalogue-lede">Build recipes from gram-based ingredients with deterministic nutrition per 100 g.</p>
+    {% elif slot == "actions" and can_mutate %}
+        <div class="col-auto ms-auto d-print-none recipe-catalogue-header-actions">
+          <a href="/recipes/new" class="btn btn-primary">{{ tabler_icon("plus") }} <span>New recipe</span></a>
+        </div>
+    {% elif slot == "after" %}
+      <nav class="nav nav-pills recipe-catalogue-view-tabs" aria-label="Recipe catalogue view">
+        <a class="nav-link{% if catalog_view == 'active' %} active{% endif %}" href="/recipes?view=active"{% if catalog_view == 'active' %} aria-current="page"{% endif %}>Active</a>
+        <a class="nav-link{% if catalog_view == 'archived' %} active{% endif %}" href="/recipes?view=archived"{% if catalog_view == 'archived' %} aria-current="page"{% endif %}>Archived</a>
+        <a class="nav-link{% if catalog_view == 'all' %} active{% endif %}" href="/recipes?view=all"{% if catalog_view == 'all' %} aria-current="page"{% endif %}>All</a>
+      </nav>
+    {% endif %}
+  {% endcall %}
+
+  <section class="card recipe-catalogue-card" aria-labelledby="recipe-catalogue-title">
+    {% if cover_notice %}<div class="alert alert-success m-3 mb-0" role="status" data-recipe-cover-notice>{{ cover_notice }}</div>{% endif %}
+    {% if cover_error_message %}<div class="alert alert-danger m-3 mb-0" role="alert" data-recipe-cover-error>{{ cover_error_message }}</div>{% endif %}
+    <div class="card-header recipe-catalogue-summary">
+      <div class="recipe-catalogue-summary-copy">
+        <h2 class="card-title" id="recipe-catalogue-title">Saved recipes</h2>
+        <p class="text-secondary small mb-0">
+          <span>Search, filter, and open any recipe family.</span>
+          <span class="recipe-catalogue-count" data-catalog-status aria-live="polite"></span>
+        </p>
+      </div>
+    </div>
+
+    <div class="card-body recipe-catalogue-toolbar" data-catalog-toolbar>
+      <label class="recipe-catalogue-search" for="recipes-filter">
+        <span class="visually-hidden">Filter recipes</span>
+        <span class="input-icon">
+          <span class="input-icon-addon">{{ tabler_icon("search") }}</span>
+          <input class="form-control" id="recipes-filter" type="search" placeholder="Filter recipes" aria-label="Search by recipe, status, or kcal" data-catalog-search autocomplete="off">
+        </span>
+      </label>
+      <label class="recipe-catalogue-sort-field" for="recipes-sort">
+        <span class="visually-hidden">Sort recipes</span>
+        <select class="form-select" id="recipes-sort" data-catalog-sort-select>
+          <option value="updated" data-sort-key="updated" data-sort-direction="desc">Last saved</option>
+          <option value="updated-asc" data-sort-key="updated" data-sort-direction="asc">Oldest saved</option>
+          <option value="name" data-sort-key="name" data-sort-direction="asc">Name A-Z</option>
+          <option value="name-desc" data-sort-key="name" data-sort-direction="desc">Name Z-A</option>
+          <option value="category" data-sort-key="category" data-sort-direction="asc">Category A-Z</option>
+          <option value="category-desc" data-sort-key="category" data-sort-direction="desc">Category Z-A</option>
+          <option value="kcal" data-sort-key="kcal" data-sort-direction="asc">Calories low-high</option>
+          <option value="kcal-desc" data-sort-key="kcal" data-sort-direction="desc">Calories high-low</option>
+          <option value="protein" data-sort-key="protein" data-sort-direction="asc">Protein low-high</option>
+          <option value="protein-desc" data-sort-key="protein" data-sort-direction="desc">Protein high-low</option>
+        </select>
+      </label>
+      <button
+        type="button"
+        class="btn btn-icon btn-outline-secondary recipe-catalogue-filter-toggle"
+        data-catalog-filter-toggle
+        aria-label="Show recipe filters"
+        aria-controls="recipe-catalogue-filters"
+        aria-expanded="false"
+      >
+        <svg class="icon icon-tabler" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6h8"></path><path d="M16 6h4"></path><circle cx="14" cy="6" r="2"></circle>
+          <path d="M4 12h2"></path><path d="M10 12h10"></path><circle cx="8" cy="12" r="2"></circle>
+          <path d="M4 18h11"></path><path d="M19 18h1"></path><circle cx="17" cy="18" r="2"></circle>
+        </svg>
+        <span class="badge bg-primary text-primary-fg recipe-catalogue-filter-count" data-catalog-filter-count hidden aria-hidden="true"></span>
+      </button>
+
+      <dialog class="recipe-catalogue-filter-drawer" id="recipe-catalogue-filters" data-catalog-filter-panel aria-labelledby="recipe-catalogue-filter-title">
+        <div class="recipe-catalogue-filter-drawer-shell">
+          <header class="recipe-catalogue-filter-drawer-header">
+            <div>
+              <h2 class="card-title" id="recipe-catalogue-filter-title">Filter recipes</h2>
+              <p class="text-secondary small mb-0">Filters update the catalogue immediately.</p>
+            </div>
+            <button type="button" class="btn btn-icon btn-outline-secondary" data-catalog-filter-close aria-label="Close recipe filters">{{ tabler_icon("x") }}</button>
+          </header>
+          <div class="recipe-catalogue-advanced-filters">
+            <fieldset class="recipe-catalogue-filter-group recipe-catalogue-category-filters">
+              <legend class="form-label">Category</legend>
+              <div class="recipe-catalogue-filter-strip" data-category-filters aria-label="Filter recipes by category">
+                {{ recipe_category_filter("All", active=True) }}
+                {% for category in recipe_categories %}{{ recipe_category_filter(category) }}{% endfor %}
+              </div>
+            </fieldset>
+
+            <fieldset class="recipe-catalogue-filter-group">
+              <legend class="form-label">Planning</legend>
+              <div class="recipe-catalogue-filter-strip" data-planning-filters aria-label="Filter recipes by planning label">
+                <button type="button" class="btn btn-sm recipe-catalogue-filter" data-planning-filter-value="" aria-pressed="true">All</button>
+                {% for label in recipe_planning_labels %}<button type="button" class="btn btn-sm recipe-catalogue-filter" data-planning-filter-value="{{ label|lower }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+              </div>
+            </fieldset>
+
+            <fieldset class="recipe-catalogue-filter-group" data-tag-filter-group{% if not available_recipe_tags %} hidden{% endif %}>
+              <legend class="form-label">Tags</legend>
+              <div class="recipe-catalogue-filter-strip" data-tag-filters aria-label="Filter recipes by tag">
+                <button type="button" class="btn btn-sm recipe-catalogue-filter" data-tag-filter-value="" aria-pressed="true">All</button>
+                {% for tag in available_recipe_tags %}<button type="button" class="btn btn-sm recipe-catalogue-filter" data-tag-filter-value="{{ tag|lower }}" aria-pressed="false">{{ tag }}</button>{% endfor %}
+              </div>
+            </fieldset>
+          </div>
+          <footer class="recipe-catalogue-filter-drawer-footer">
+            <button type="button" class="btn btn-outline-secondary" data-catalog-filter-clear>Clear filters</button>
+            <button type="button" class="btn btn-primary" data-catalog-filter-close>Done</button>
+          </footer>
+        </div>
+      </dialog>
+    </div>
+
+    <ul class="list-group list-group-flush list-unstyled mb-0 recipe-family-list{% if can_mutate %} has-actions{% endif %}" data-recipe-family-list>
+      {% for family in families %}
+        {% set latest = family.versions[-1] if family.versions else none %}
+        {{ recipe_family_item(family, latest, can_mutate, csrf_token) }}
+      {% else %}
+        <li data-catalogue-server-empty>{{ recipe_empty_state("tools-kitchen-2", "No recipes yet", "Create a draft to calculate nutrition per 100 g.") }}</li>
+      {% endfor %}
+      <li data-filter-empty hidden>{{ recipe_empty_state("search", "No matching recipes", "Try another search or category.") }}</li>
+    </ul>
+  </section>
+
+  {% if can_mutate %}
+    <dialog class="recipe-catalogue-dialog recipe-category-dialog" id="recipe-category-dialog" data-recipe-category-dialog aria-labelledby="recipe-category-dialog-title">
+      <form method="post" action="" class="card recipe-catalogue-dialog-card" data-recipe-category-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="category" value="" data-recipe-category-value>
+        <div class="card-header">
+          <div>
+            <div class="text-secondary text-uppercase fw-semibold small mb-1">Organise recipe</div>
+            <h2 class="card-title" id="recipe-category-dialog-title">Choose category</h2>
+            <p class="text-secondary mb-0" data-recipe-category-dialog-recipe></p>
+          </div>
+          <div class="card-actions"><button type="button" class="btn btn-icon btn-outline-secondary" data-recipe-category-close aria-label="Close category picker">{{ tabler_icon("x") }}</button></div>
+        </div>
+        <div class="card-body recipe-category-options" role="listbox" aria-label="Recipe categories">
+          {% for category in recipe_categories %}
+            <button type="button" class="btn recipe-category-option" data-recipe-category-option data-category-value="{{ category }}" data-category-icon="{{ recipe_category_icon_id(category) }}" role="option" aria-selected="false">
+              {{ recipe_category_icon(category) }} <span>{{ category }}</span> <span class="recipe-category-check">{{ tabler_icon("check") }}</span>
+            </button>
+          {% endfor %}
+        </div>
+        <div class="card-footer recipe-catalogue-dialog-actions">
+          <p class="recipe-category-dialog-status" data-recipe-category-status role="status" aria-live="polite"></p>
+          <button type="button" class="btn btn-outline-secondary" data-recipe-category-close>Cancel</button>
+          <button type="submit" class="btn btn-primary" data-recipe-category-submit>Save category</button>
+        </div>
+      </form>
+    </dialog>
+    {{ recipe_catalogue_organization_dialog(recipe_planning_labels, csrf_token) }}
+    {{ recipe_image_dialog(csrf_token, gemini_image_available) }}
+    {{ copy_dialog(csrf_token) }}
+    {{ archive_dialog(csrf_token) }}
+    {{ family_delete_dialog(csrf_token) }}
+  {% endif %}
+</div>
+{% endblock %}

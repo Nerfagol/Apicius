@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-shell admin-review-page">
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Administration</p>
+      <h1>Food integrity reviews</h1>
+      <p class="page-lede">Monthly deterministic checks reviewed by Gemini. Nothing changes until an administrator confirms it.</p>
+    </div>
+    <form method="post" action="/admin/food-reviews/run"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Run this month’s review</button></form>
+  </section>
+
+  <section class="data-table-card">
+    {% if runs %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Period</th><th>Status</th><th>Candidates</th><th>Proposals</th><th>Model</th><th>Updated</th></tr></thead>
+        <tbody>
+        {% for run in runs %}
+          <tr>
+            <td><a href="/admin/food-reviews/{{ run.id }}">{{ run.period_key }}</a></td>
+            <td><span class="status-pill">{{ run.status.value }}</span></td>
+            <td>{{ run.candidate_count }}</td>
+            <td>{{ run.proposal_count }}</td>
+            <td>{{ run.model or "Not started" }}</td>
+            <td>{{ run.updated_at|human_datetime(app_timezone) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state admin-review-empty-state">
+      <strong>No reviews yet</strong>
+      <span>The maintenance service schedules one after 09:00 on the first day of each month.</span>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

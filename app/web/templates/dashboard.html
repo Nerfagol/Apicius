@@ -1,0 +1,69 @@
+{% extends "base_tabler.html" %}
+{% from "_tabler_icon.html" import tabler_icon %}
+{% from "components/recipes/_category_tabler.html" import recipe_category_sprite %}
+{% from "components/recipes/_empty_state_tabler.html" import recipe_empty_state %}
+{% from "components/recipes/_family_item_tabler.html" import recipe_family_item with context %}
+{% from "components/recipes/_page_header_tabler.html" import recipe_page_header %}
+
+{% block body_class %} recipe-ui recipe-catalogue recipe-home{% endblock %}
+{% block page_styles %}
+  <link rel="stylesheet" href="/static/recipe_catalog_tabler.css?v=aadc7291de78">
+  <link rel="stylesheet" href="/static/recipe_home_tabler.css?v=531dd79e2bb1">
+{% endblock %}
+
+{% block content %}
+{% set can_mutate = current_user.role.value in ["admin", "member"] %}
+{{ recipe_category_sprite() }}
+
+<div class="container-xl recipe-home-page" data-recipe-home>
+  {% call(slot) recipe_page_header(
+    "Your recent recipes",
+    eyebrow="Today in the kitchen",
+    breadcrumb_label="Breadcrumb",
+    version_header=False,
+    breadcrumb_current="Home",
+    header_class="recipe-home-header",
+    row_class="align-items-end g-3",
+    element="header"
+  ) %}
+    {% if slot == "details" %}
+      <p class="text-secondary mt-2 mb-0 recipe-home-lede">Open a recent version or start a new gram-based recipe.</p>
+      <p class="text-secondary small mb-0 recipe-home-counts" aria-label="Household catalogue summary">
+        <a href="/foods">{{ food_count }} active {{ "food" if food_count == 1 else "foods" }}</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/recipes">{{ recipe_count }} recipe {{ "family" if recipe_count == 1 else "families" }}</a>
+      </p>
+    {% elif slot == "actions" and can_mutate %}
+      <div class="col-auto ms-auto d-print-none recipe-home-header-actions">
+        <a href="/recipes/new" class="btn btn-primary">{{ tabler_icon("plus") }} <span>New recipe</span></a>
+      </div>
+    {% endif %}
+  {% endcall %}
+
+  <section class="card recipe-home-recent" aria-labelledby="recipe-home-recent-title">
+    <div class="card-header recipe-home-recent-header">
+      <div>
+        <h2 class="card-title" id="recipe-home-recent-title">Recently changed</h2>
+        <p class="text-secondary small mb-0">Continue from the latest saved version.</p>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-outline-secondary" href="/recipes">View all recipes {{ tabler_icon("arrow-right") }}</a>
+      </div>
+    </div>
+
+    <ul class="list-group list-group-flush list-unstyled mb-0 recipe-family-list recipe-home-list" data-recipe-family-list>
+      {% for family in recent_families %}
+        {% set latest = family.versions[-1] if family.versions else none %}
+        {{ recipe_family_item(family, latest, false, csrf_token, home_preview=True) }}
+      {% else %}
+        <li class="list-group-item recipe-home-empty">
+          {{ recipe_empty_state("tools-kitchen-2", "No recipes yet", "Create a draft to calculate nutrition per 100 g.") }}
+          {% if can_mutate %}
+            <div class="recipe-home-empty-action"><a class="btn btn-primary" href="/recipes/new">{{ tabler_icon("plus") }} Create recipe</a></div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

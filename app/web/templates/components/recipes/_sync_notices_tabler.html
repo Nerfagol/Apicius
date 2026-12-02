@@ -1,0 +1,21 @@
+<div class="recipe-editor-alerts">
+  {% if request.query_params.get("fatsecret_diary") == "added" %}<div class="alert alert-success" role="status">Added 100 g to FatSecret: {{ request.query_params.get("meal") }}, today.</div>{% endif %}
+  {% if request.query_params.get("fatsecret_diary_error") %}<div class="alert alert-danger" role="alert">{{ request.query_params.get("fatsecret_diary_error") }}</div>{% endif %}
+  {% if recipe_saved == "created" %}<div class="alert alert-success" role="status">Recipe v1 created and ready to use.</div>
+  {% elif recipe_saved == "copied" %}<div class="alert alert-success" role="status">Recipe copied as v1.</div>
+  {% elif recipe_saved == "updated" %}<div class="alert alert-success" role="status">Version updated and nutrition recalculated.</div>
+  {% elif recipe_saved == "unchanged" %}<div class="alert alert-info" role="status">No changes were found. The version was left unchanged.</div>
+  {% elif recipe_saved == "new_version" %}<div class="alert alert-success" role="status">New recipe version saved and ready to use.</div>
+  {% elif recipe_saved == "draft_updated" %}<div class="alert alert-success" role="status">Draft saved. The Telegram editor will update automatically.</div>{% endif %}
+  {% if request.query_params.get("telegram_sync") == "updated" %}<div class="alert alert-success" role="status">Telegram post updated.</div>{% endif %}
+  {% if request.query_params.get("telegram_sync") == "posted" %}<div class="alert alert-success" role="status">Posted to Telegram.</div>{% endif %}
+  {% if request.query_params.get("telegram_sync") == "queued" %}<div class="alert alert-success" role="status">Telegram channel update queued.</div>{% endif %}
+  {% if request.query_params.get("telegram_sync") == "succeeded" %}<div class="alert alert-success" role="status">Telegram channel update already succeeded.</div>{% endif %}
+  {% if telegram_outbox and telegram_outbox.status.value in ["pending", "processing"] and request.query_params.get("telegram_sync") != "queued" %}<div class="alert alert-info" role="status">Telegram channel update is queued.</div>{% endif %}
+  {% if telegram_outbox and telegram_outbox.status.value == "succeeded" %}<div class="alert alert-success" role="status">Telegram channel update succeeded.</div>{% endif %}
+  {% if telegram_outbox and telegram_outbox.status.value == "failed" %}<div class="alert alert-danger" role="alert">Telegram channel update failed. An administrator can retry it from Integrations.</div>{% endif %}
+  {% if request.query_params.get("fatsecret_sync") == "exported" %}<div class="alert alert-success" role="status">Current recipe revision created in FatSecret.</div>{% endif %}
+  {% if request.query_params.get("telegram_sync_error") %}<div class="alert alert-danger" role="alert">{{ request.query_params.get("telegram_sync_error") }}</div>{% endif %}
+  {% if request.query_params.get("fatsecret_sync_error") %}<div class="alert alert-danger" role="alert">{{ request.query_params.get("fatsecret_sync_error") }}</div>{% endif %}
+  {% if telegram_is_stale or (fatsecret_has_history and not fatsecret_success) %}<div class="alert alert-warning" role="status">This version was updated locally. Synchronize the outdated external copies when you are ready.</div>{% endif %}
+</div>

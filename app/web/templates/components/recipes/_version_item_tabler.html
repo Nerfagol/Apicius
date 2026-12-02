@@ -1,0 +1,26 @@
+{% from "components/recipes/_status_tabler.html" import recipe_status_badge %}
+{% from "components/recipes/_metrics_tabler.html" import recipe_summary_metrics %}
+{% from "components/recipes/_action_triggers_tabler.html" import version_delete_trigger %}
+
+{% macro recipe_version_item(family, version, can_mutate) -%}
+<li
+  class="list-group-item recipe-history-item"
+  data-recipe-version-item
+  data-filter-row
+  data-sort-version="{{ version.version_number }}"
+  data-sort-updated="{{ version.updated_at.isoformat() }}"
+  data-sort-kcal="{{ version.kcal_per_100g }}"
+  data-sort-protein="{{ version.protein_per_100g }}"
+>
+  <div class="recipe-history-identity">
+    <a class="fw-semibold recipe-history-version-link" href="/versions/{{ version.id }}">v{{ version.version_number }}</a>
+  </div>
+  <div class="recipe-history-status">{{ recipe_status_badge(version.status) }}</div>
+  <div class="recipe-history-saved" data-version-last-saved>
+    <span class="recipe-history-mobile-label">Last saved</span>
+    <time datetime="{{ version.updated_at.isoformat() }}">{{ version.updated_at|human_datetime(app_timezone) }}</time>
+  </div>
+  {{ recipe_summary_metrics(version) }}
+  {% if can_mutate %}<div class="recipe-history-actions">{{ version_delete_trigger(family, version) }}</div>{% endif %}
+</li>
+{%- endmacro %}

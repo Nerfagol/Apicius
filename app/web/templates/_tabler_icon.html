@@ -1,0 +1,5 @@
+{% macro tabler_icon(name, extra_class="") -%}
+<svg class="icon icon-tabler{% if extra_class %} {{ extra_class }}{% endif %}" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="/static/vendor/tabler-icons/3.46.0/tabler-icons.svg?v=9a646388c4d7#tabler-icon-{{ name }}"></use>
+</svg>
+{%- endmacro %}

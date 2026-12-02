@@ -1,0 +1,1109 @@
+/* Focused recipe workspace. Scope every rule to the editor or its portalled sheets. */
+html:has(body.react-recipe-editor),
+body.react-recipe-editor {
+  overscroll-behavior-y: none;
+}
+body.react-recipe-editor {
+  background: #fff;
+}
+body.react-recipe-editor .app-main {
+  max-width: 1264px;
+  padding-top: 28px;
+}
+.editor-workspace {
+  --editor-footer-height: 190px;
+  max-width: 1152px;
+  margin: auto;
+  min-width: 0;
+}
+.editor-workspace > form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 48px;
+  align-items: start;
+}
+.editor-fields {
+  min-width: 0;
+  padding-bottom: 48px;
+}
+.editor-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.editor-section {
+  border: 0;
+  border-bottom: 1px solid #e7ebf0;
+  padding: 28px 0;
+  margin: 0;
+  min-width: 0;
+  scroll-margin-bottom: var(--editor-footer-height);
+}
+.editor-section:first-child {
+  padding-top: 0;
+}
+.editor-section:last-child {
+  border-bottom: 0;
+}
+.editor-section h2 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+.editor-section p {
+  color: #5b6472;
+  font-size: 0.875rem;
+}
+.editor-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.editor-section-heading > span {
+  font-size: 0.8rem;
+  color: #5b6472;
+}
+.editor-section-description {
+  margin: -8px 0 20px;
+}
+.editor-details-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 20px;
+}
+.editor-details-grid .field {
+  margin-bottom: 0;
+}
+.editor-workspace .field > span:first-child {
+  font-size: 0.82rem;
+  color: #485467;
+}
+.editor-workspace .input {
+  border-color: #d5dde7;
+  border-radius: 8px;
+  min-height: 44px;
+  font-weight: 400;
+}
+.editor-workspace .editor-title-input {
+  font-size: 16px;
+  font-weight: 500;
+  height: 48px;
+}
+.editor-detail-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-start;
+  margin-top: 18px;
+}
+.editor-detail-tools .editor-cover {
+  flex: 0 1 auto;
+}
+.editor-detail-tools .editor-cover > .button {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  color: #526174;
+  border-color: #e1e7ee;
+}
+.editor-planning {
+  margin: 0;
+}
+.editor-planning summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 0;
+  font-size: 0.82rem;
+  color: #526174;
+}
+.editor-planning summary > span {
+  color: #667386;
+  font-size: 0.75rem;
+}
+.editor-planning[open] {
+  flex: 1 1 100%;
+}
+.editor-planning > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 12px 0 0;
+}
+.editor-planning label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.85rem;
+}
+.editor-empty-ingredients {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: #f8fafc;
+  border: 1px dashed #d8e1ec;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.editor-empty-ingredients > svg {
+  color: #61758e;
+}
+.editor-empty-ingredients h3 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  font-weight: 550;
+}
+.editor-empty-ingredients p {
+  margin: 0;
+  font-size: 0.82rem;
+}
+.editor-ledger-heading,
+.editor-ingredient {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 200px 44px;
+  align-items: center;
+  gap: 12px;
+}
+.editor-ledger-heading {
+  padding: 0 0 10px;
+  color: #5b6472;
+  font-size: 0.75rem;
+  border-bottom: 1px solid #e7ebf0;
+}
+.editor-ingredient {
+  padding: 14px 0;
+  border-bottom: 1px solid #e7ebf0;
+}
+.editor-ingredient .field {
+  margin: 0;
+  min-width: 0;
+}
+.editor-ingredient > .field > span:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.editor-food-choice {
+  display: flex;
+  text-align: left;
+  width: 100%;
+  justify-content: flex-start;
+  height: auto;
+  white-space: normal;
+  padding: 6px 4px;
+  gap: 10px;
+  min-height: 48px;
+  color: #172033;
+}
+.editor-food-choice > span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: #f1f5f9;
+  font-size: 1rem;
+}
+.editor-food-choice > span:last-child,
+.editor-food-result > span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.editor-food-choice strong,
+.editor-food-result strong {
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+.editor-food-choice small,
+.editor-food-result small {
+  color: #5b6472;
+  font-size: 0.73rem;
+  font-weight: 400;
+}
+.editor-ingredient .input {
+  padding: 8px;
+  text-align: right;
+  height: 40px;
+  min-height: 40px;
+  font-variant-numeric: tabular-nums;
+}
+.editor-nutrition {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8rem;
+}
+.editor-nutrition dt,
+.editor-footer-metrics dt {
+  color: #5b6472;
+  font-size: 0.72rem;
+}
+.editor-nutrition dd,
+.editor-footer-metrics dd {
+  margin: 3px 0 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+.editor-remove {
+  height: 44px;
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  color: #a83a32;
+}
+.editor-remove:hover {
+  background: #fff2f0;
+  color: #b42318;
+}
+#add-ingredient {
+  margin-top: 14px;
+  min-height: 44px;
+  font-size: 0.85rem;
+}
+.editor-empty-ingredients + #add-ingredient {
+  margin-top: 0;
+}
+.editor-yield-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  column-gap: 24px;
+  align-items: start;
+}
+.editor-yield-section .editor-section-heading {
+  grid-column: 1;
+  grid-row: 1;
+}
+.editor-yield-section .editor-section-heading > svg {
+  display: none;
+}
+.editor-yield-section .field {
+  grid-column: 2;
+  grid-row: 1/3;
+  margin: 0;
+}
+.editor-yield-section > p {
+  grid-column: 1;
+  grid-row: 2;
+  margin: -8px 0 0;
+  font-size: 0.82rem;
+  max-width: 36ch;
+}
+.editor-yield-section .field > span:first-child {
+  font-size: 0.73rem;
+}
+.editor-yield-section input {
+  font-variant-numeric: tabular-nums;
+}
+/* Dense gram values should read as field content, with space for decimals. */
+.editor-workspace .editor-mass-input .input,
+.editor-workspace .editor-yield-section .input {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.editor-footer {
+  position: sticky;
+  top: 28px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+  padding: 24px;
+  background: #f8fafc;
+  border: 1px solid #e1e7ee;
+  border-radius: 12px;
+}
+.editor-estimate-heading {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 22px;
+}
+.editor-estimate-heading > strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.editor-estimate-heading > span {
+  font-size: 0.78rem;
+  color: #5b6472;
+}
+.editor-footer-metrics {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.editor-footer-metrics > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid #e4eaf1;
+  gap: 16px;
+}
+.editor-footer-metrics dt {
+  font-size: 0.82rem;
+}
+.editor-footer-metrics dd {
+  margin: 0;
+  font-size: 1rem;
+}
+.editor-estimate-help {
+  margin: 16px 0 20px;
+  color: #5b6472;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+.editor-save-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.editor-save-actions > span {
+  order: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #5b6472;
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+.editor-save-actions > span::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #7c8b9d;
+}
+.editor-save-actions .button {
+  width: 100%;
+  border-radius: 8px;
+}
+.editor-focus-header {
+  display: none;
+}
+.editor-desktop-heading {
+  padding-top: 0;
+  margin-bottom: 30px;
+}
+.editor-desktop-heading > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: #5b6472;
+  min-height: 32px;
+  margin-bottom: 10px;
+}
+.editor-desktop-heading h1 {
+  font-size: 1.75rem;
+  font-weight: 650;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.025em;
+}
+.editor-desktop-heading > p {
+  font-size: 0.9rem;
+  color: #5b6472;
+  margin: 0;
+}
+.editor-error {
+  color: #b42318 !important;
+  font-size: 0.82rem;
+}
+.editor-error-summary {
+  background: #fff4f2;
+  border: 1px solid #facac4;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+.editor-error-summary[hidden] {
+  display: none;
+}
+.editor-error-summary h2 {
+  font-size: 1rem;
+}
+.editor-error-summary a {
+  color: #9f1239;
+}
+.editor-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.editor-dialog-actions .button {
+  min-height: 44px;
+  border-radius: 8px;
+}
+.editor-chooser {
+  width: min(600px, calc(100vw - 24px));
+  max-height: 90dvh;
+  overflow: auto;
+  border-radius: 12px;
+}
+.editor-chooser > .input {
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+.editor-chooser > p {
+  color: #5b6472;
+  font-size: 0.8rem;
+  margin: 16px 0 8px;
+}
+.editor-food-results {
+  max-height: 43dvh;
+  overflow-y: auto;
+  margin: 8px 0;
+}
+.editor-food-result {
+  display: flex;
+  gap: 12px;
+  height: auto;
+  min-height: 60px;
+  white-space: normal;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid #edf1f5;
+  border-radius: 0;
+}
+.editor-food-result > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: #f6f8fb;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.editor-food-result > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.editor-candidate {
+  border: 1px solid #dce5ee;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.editor-candidate h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.editor-candidate .editor-nutrition {
+  margin: 16px 0;
+}
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  background: #f8fafc;
+  border: 1px solid #d5dde7;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+.editor-toolbar .button {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-radius: 5px;
+  color: #485467;
+}
+.editor-toolbar .instructions-source-toggle {
+  margin-left: auto;
+  width: auto;
+  padding: 8px 10px;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+.editor-workspace .editor-rich-text,
+.editor-workspace .editor-instructions textarea {
+  width: 100%;
+  min-height: 172px;
+  display: block;
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  border-radius: 0 0 8px 8px !important;
+  scroll-margin-bottom: 220px;
+}
+.editor-rich-text p {
+  color: inherit;
+  margin-bottom: 8px;
+}
+.editor-rich-text h2,
+.editor-rich-text h3 {
+  margin: 12px 0;
+}
+.editor-rich-text ul {
+  list-style: disc;
+  padding-left: 24px;
+}
+.editor-rich-text ol {
+  list-style: decimal;
+  padding-left: 24px;
+}
+.editor-rich-text:focus {
+  outline: 2px solid #0667b9;
+  outline-offset: 2px;
+}
+.editor-rich-text[contenteditable="false"] {
+  opacity: 0.65;
+}
+.editor-format-hint {
+  display: block;
+  color: #5b6472;
+  font-size: 0.75rem;
+  margin-top: 8px;
+}
+.editor-instructions > #instructions-help {
+  margin: -8px 0 16px;
+  font-size: 0.82rem;
+}
+.editor-product-dialog {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.editor-product-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.editor-product-fields > .field:first-child {
+  grid-column: 1/-1;
+}
+.editor-image-sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.editor-image-sources input {
+  min-width: 0;
+  width: 100%;
+}
+.editor-label-preview {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  margin: 12px auto;
+}
+.editor-cover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.editor-cover-selection {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+}
+.editor-cover-selection img {
+  width: 80px;
+  height: 45px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.editor-cover-preview {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  max-height: 40dvh;
+}
+.editor-workspace input,
+.editor-workspace textarea,
+.editor-workspace button,
+.editor-workspace select,
+.editor-rich-text {
+  scroll-margin-bottom: 220px;
+  max-width: 100%;
+}
+.editor-workspace input[type="number"] {
+  width: 100%;
+  min-width: 0;
+}
+.editor-context-menu {
+  position: absolute;
+  right: 12px;
+  top: 56px;
+  background: white;
+  border: 1px solid #dce5ee;
+  border-radius: 8px;
+  box-shadow: 0 8px 30px #0f172a20;
+  padding: 18px;
+  z-index: 35;
+  width: min(300px, calc(100vw - 24px));
+}
+.editor-context-menu a {
+  display: block;
+  padding: 12px 0;
+}
+.editor-context-menu p {
+  font-size: 0.8rem;
+  color: #5b6472;
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .editor-workspace > form {
+    grid-template-columns: minmax(0, 1fr) 248px;
+    gap: 28px;
+  }
+  .editor-ledger-heading,
+  .editor-ingredient {
+    grid-template-columns: minmax(0, 1fr) 92px 44px;
+    gap: 10px;
+  }
+  .editor-ledger-heading > span:nth-child(3) {
+    display: none;
+  }
+  .editor-ingredient .editor-nutrition {
+    grid-column: 1/3;
+    grid-row: 2;
+    max-width: 260px;
+    margin-left: 46px;
+  }
+  .editor-ingredient .editor-remove {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .editor-footer {
+    padding: 20px;
+  }
+  .editor-details-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .editor-details-grid > .field:last-child {
+    max-width: 220px;
+  }
+}
+@media (max-width: 1023px) {
+  .editor-workspace {
+    max-width: 760px;
+  }
+  .editor-workspace > form {
+    display: block;
+  }
+  .editor-fields {
+    padding-bottom: var(--editor-footer-height);
+  }
+  .editor-footer {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 24px;
+    background: white;
+    border: 0;
+    border-top: 1px solid #e1e7ee;
+    border-radius: 0;
+  }
+  .editor-estimate-content {
+    flex: 1;
+    min-width: 0;
+    max-width: 460px;
+  }
+  .editor-estimate-heading {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    margin: 0 0 8px;
+  }
+  .editor-estimate-heading > strong {
+    font-size: 0.8rem;
+  }
+  .editor-estimate-heading > span {
+    font-size: 0.7rem;
+  }
+  .editor-footer-metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .editor-footer-metrics > div {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .editor-footer-metrics dt {
+    font-size: 0.7rem;
+  }
+  .editor-footer-metrics dd {
+    margin-top: 3px;
+    font-size: 0.9rem;
+  }
+  .editor-estimate-help {
+    display: none;
+  }
+  .editor-save-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .editor-save-actions > span {
+    display: none;
+  }
+  .editor-save-actions .button {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+  .editor-toolbar .button {
+    min-width: 40px;
+  }
+}
+@media (max-width: 767px) {
+  body.react-recipe-editor .app-header,
+  body.react-recipe-editor .mobile-nav {
+    display: none !important;
+  }
+  body.react-recipe-editor .app-main {
+    padding: 0 16px;
+  }
+  .editor-workspace {
+    margin: 0;
+    max-width: none;
+  }
+  .editor-focus-header {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    border-bottom: 1px solid #e7ebf0;
+    padding: 8px 12px;
+    margin: 0 -16px 24px;
+    min-height: 60px;
+  }
+  .editor-focus-header > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: #485467;
+  }
+  .editor-focus-header > div:not(.editor-context-menu) {
+    display: grid;
+    gap: 2px;
+  }
+  .editor-focus-header strong {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .editor-focus-header small {
+    font-size: 0.7rem;
+    color: #5b6472;
+  }
+  .editor-desktop-heading {
+    display: none;
+  }
+  .editor-section {
+    padding: 24px 0;
+  }
+  .editor-section h2 {
+    font-size: 1rem;
+    margin-bottom: 16px;
+  }
+  .editor-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .editor-workspace .editor-title-input {
+    font-size: 16px;
+    height: 48px;
+  }
+  .editor-details-grid > .field:last-child {
+    max-width: 100%;
+  }
+  .editor-workspace .input {
+    font-size: 16px;
+  }
+  .editor-detail-tools {
+    margin-top: 12px;
+  }
+  .editor-detail-tools .editor-cover > .button,
+  .editor-planning summary {
+    min-height: 44px;
+  }
+  .editor-empty-ingredients {
+    padding: 20px 16px;
+    gap: 12px;
+  }
+  .editor-empty-ingredients > svg {
+    width: 22px;
+  }
+  .editor-empty-ingredients h3 {
+    font-size: 0.88rem;
+  }
+  .editor-empty-ingredients p {
+    font-size: 0.78rem;
+  }
+  .editor-ledger-heading {
+    display: none;
+  }
+  .editor-ingredient {
+    grid-template-columns: minmax(0, 1fr) 92px 44px;
+    gap: 8px;
+    padding: 12px 0;
+  }
+  .editor-food-choice {
+    padding: 4px 0;
+    gap: 8px;
+  }
+  .editor-food-choice > span:first-child {
+    display: none;
+  }
+  .editor-food-choice strong {
+    font-size: 0.85rem;
+  }
+  .editor-food-choice small {
+    font-size: 0.7rem;
+  }
+  .editor-ingredient .editor-nutrition {
+    grid-column: 1/3;
+    grid-row: 2;
+    gap: 12px;
+    max-width: 280px;
+  }
+  .editor-ingredient .editor-remove {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .editor-ingredient .input {
+    height: 40px;
+    min-height: 40px;
+  }
+  .editor-yield-section {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: 0 12px;
+  }
+  .editor-yield-section .field > span:first-child {
+    font-size: 0.72rem;
+  }
+  .editor-yield-section > p {
+    font-size: 0.78rem;
+  }
+  .editor-footer {
+    display: block;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .editor-estimate-heading {
+    margin-bottom: 7px;
+  }
+  .editor-estimate-heading > strong {
+    font-size: 0.76rem;
+  }
+  .editor-estimate-heading > span {
+    font-size: 0.68rem;
+  }
+  .editor-footer-metrics {
+    gap: 8px;
+  }
+  .editor-footer-metrics dt {
+    font-size: 0.68rem;
+  }
+  .editor-footer-metrics dd {
+    font-size: 0.85rem;
+  }
+  .editor-save-actions {
+    flex-direction: row;
+    justify-content: stretch;
+    margin-top: 10px;
+  }
+  .editor-save-actions .button {
+    flex: 1;
+    font-size: 0.82rem;
+    padding: 10px;
+    width: auto;
+  }
+  .editor-toolbar {
+    gap: 0;
+    padding: 3px;
+  }
+  .editor-toolbar .button {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 7px;
+  }
+  .editor-toolbar .instructions-source-toggle {
+    font-size: 0.7rem;
+    padding: 6px;
+    gap: 4px;
+  }
+  .editor-toolbar .instructions-source-toggle > svg {
+    display: block;
+  }
+  .editor-toolbar .instructions-source-toggle .editor-source-text {
+    display: none;
+  }
+  .editor-workspace .editor-rich-text {
+    font-size: 16px;
+    min-height: 160px;
+    padding: 12px;
+  }
+  .editor-image-sources {
+    grid-template-columns: 1fr;
+  }
+  .editor-product-fields {
+    gap: 12px;
+  }
+  .editor-dialog-actions .button {
+    flex: 1;
+  }
+  .editor-product-dialog {
+    width: calc(100vw - 24px);
+  }
+}
+
+.editor-mass-input {
+  position: relative;
+  min-width: 0;
+}
+.editor-ingredient .editor-mass-input .input {
+  padding-right: 25px;
+}
+.editor-mass-unit {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 0.8rem;
+  color: #5b6472;
+}
+
+.editor-recovery,
+.editor-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  margin-block: 12px;
+  border: 1px solid #e7ebf0;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.editor-recovery p {
+  margin: 4px 0 0;
+}
+.editor-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.editor-recovery button,
+.editor-undo button {
+  min-height: 44px;
+}
+
+.editor-channel-hint {
+  color: #5b6472;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  margin-top: 2px;
+}
+@media (max-width: 767px) {
+  .editor-save-actions { flex-wrap: wrap; }
+  .editor-save-actions .editor-channel-save { flex-basis: 100%; }
+  .editor-channel-hint { flex-basis: 100%; margin: 0; }
+}
+
+@media (max-width: 1023px) {
+  .editor-footer.editor-keyboard-open {
+    position: fixed;
+    bottom: var(--editor-keyboard-inset, 0px);
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  }
+  .editor-keyboard-open .editor-estimate-content,
+  .editor-keyboard-open .editor-estimate-help {
+    display: none;
+  }
+  .editor-keyboard-open .editor-save-actions {
+    width: 100%;
+    margin-top: 0;
+  }
+}
+
+.editor-keyboard-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.editor-keyboard-actions > .editor-keyboard-save {
+  flex: 1 0 auto;
+  min-width: 80px;
+  padding: 8px 12px;
+}
+.editor-keyboard-actions > .button:last-child { width: 44px; padding: 8px; }
+.editor-keyboard-nutrition {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 220px;
+  align-self: center;
+}
+.editor-keyboard-nutrition > span,
+.editor-keyboard-nutrition dt {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+.editor-keyboard-nutrition > span { display: block; margin-bottom: 2px; }
+.editor-keyboard-nutrition dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.editor-keyboard-nutrition dd {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.editor-save-options { display: grid; gap: 12px; }
+.editor-save-options > .button { width: 100%; }
+.editor-save-options > small { color: #5b6472; }

@@ -1,0 +1,26 @@
+{% set recipe_status_classes = {
+  "draft": "bg-yellow-lt text-yellow-lt-fg",
+  "needs_clarification": "bg-orange-lt text-orange-lt-fg",
+  "confirmed": "bg-green-lt text-green-lt-fg",
+  "posted": "bg-azure-lt text-azure-lt-fg",
+  "fatsecret_created": "bg-blue-lt text-blue-lt-fg",
+  "archived": "bg-secondary-lt text-secondary-lt-fg"
+} %}
+
+{% set recipe_status_labels = {
+  "draft": "Draft",
+  "needs_clarification": "Needs clarification",
+  "confirmed": "Confirmed",
+  "posted": "Posted",
+  "fatsecret_created": "FatSecret created",
+  "archived": "Archived"
+} %}
+
+{% macro recipe_status_badge(status, humanize=False) -%}
+  {% set status_value = status.value if status.value is defined else status %}
+  <span class="badge {{ recipe_status_classes.get(status_value, 'bg-secondary-lt text-secondary-lt-fg') }}"{% if humanize %} data-status-value="{{ status_value }}"{% endif %}>{{ recipe_status_labels.get(status_value, status_value|replace('_', ' ')|title) if humanize else status_value }}</span>
+{%- endmacro %}
+
+{% macro recipe_archive_badge(is_archived, label="archived", catalogue=False) -%}
+  {% if is_archived %}<span class="badge bg-secondary-lt text-secondary-lt-fg{% if catalogue %} recipe-archive-badge{% endif %}">{{ label }}</span>{% endif %}
+{%- endmacro %}

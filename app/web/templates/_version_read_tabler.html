@@ -1,0 +1,157 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+{% from "components/recipes/_page_header_tabler.html" import recipe_page_header %}
+{% from "components/recipes/_organization_tabler.html" import recipe_organization_chips %}
+{% from "components/recipes/_metrics_tabler.html" import recipe_nutrition_overview %}
+{% from "components/recipes/_totals_dialog_tabler.html" import recipe_totals_dialog %}
+
+<div
+  class="container-xl recipe-version-read-page"
+  data-recipe-version-read
+  data-version-kcal-per-100g="{{ version.kcal_per_100g }}"
+  data-version-protein-per-100g="{{ version.protein_per_100g }}"
+  data-version-fat-per-100g="{{ version.fat_per_100g }}"
+  data-version-carbs-per-100g="{{ version.carbs_per_100g }}"
+>
+  {% call(region) recipe_page_header(version.title ~ " v" ~ version.version_number, "/recipes/" ~ version.recipe_family_id, "Back to other versions", eyebrow="Recipe version", status=version.status.value, is_archived=version.family.is_archived, breadcrumb_label="Breadcrumb") %}
+    {% if region == "details" %}
+      <div class="text-secondary mt-1">Final weight: {{ version.final_weight_g }} g</div>
+      {{ recipe_organization_chips(version.family) }}
+    {% elif region == "actions" %}
+      <div class="col-auto ms-auto d-print-none align-self-start">
+        <div class="btn-list flex-nowrap">
+          <div class="dropdown">
+            <button type="button" class="btn btn-icon btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Recipe metadata" title="Recipe metadata">{{ tabler_icon("dots-vertical") }}</button>
+            <div class="dropdown-menu dropdown-menu-end">
+              <div class="dropdown-item-text"><span class="small text-secondary d-block">Created</span>{{ version.created_at|human_datetime(app_timezone) }}</div>
+              <div class="dropdown-item-text"><span class="small text-secondary d-block">Last saved</span>{{ version.updated_at|human_datetime(app_timezone) }}</div>
+            </div>
+          </div>
+          {% if can_mutate and is_confirmed %}
+            <a href="/versions/{{ version.id }}?edit=1" class="btn btn-primary" aria-label="Edit this version" title="Edit this version">{{ tabler_icon("edit") }} <span>Edit this version</span></a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  {% endcall %}
+
+  {% include "components/recipes/_sync_notices_tabler.html" %}
+
+  <div class="version-read-layout{% if not is_confirmed %} is-main-only{% endif %}" data-version-read-layout>
+    <div class="version-read-main" data-version-read-main>
+      {{ recipe_nutrition_overview(version, totals_dialog_id="recipe-totals-" ~ version.id) }}
+      {{ recipe_totals_dialog(version, "recipe-totals-" ~ version.id) }}
+
+      <section class="card card-sm version-read-instructions-card" aria-labelledby="version-instructions-title-{{ version.id }}">
+        <div class="card-header"><h2 class="card-title" id="version-instructions-title-{{ version.id }}">Cooking instructions</h2></div>
+        <div class="card-body">
+          {% if version.comment %}
+            <div class="instruction-text rich-instructions-readonly" data-recipe-instructions>{{ instruction_display_html }}</div>
+          {% else %}
+            <p class="text-secondary mb-0" data-recipe-instructions>No cooking instructions saved.</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="card card-sm version-read-ingredients-card" aria-labelledby="version-ingredients-title-{{ version.id }}">
+        <div class="card-header">
+          <h2 class="card-title" id="version-ingredients-title-{{ version.id }}">Ingredients</h2>
+          <div class="card-actions"><span class="badge bg-secondary-lt text-secondary-lt-fg">{{ version.ingredients|length }}</span></div>
+        </div>
+        <div class="version-read-ingredient-ledger-head" aria-hidden="true">
+          <span>Ingredient</span>
+          <span class="version-read-ingredient-ledger-metrics">
+            <span>Mass</span><span>Kcal</span><span>Protein</span><span>Fat</span><span>Carbs</span><span>Total</span>
+          </span>
+        </div>
+        <div class="list-group list-group-flush version-read-ingredient-list ingredient-summary-list" data-version-ingredients>
+          {% for ingredient in version.ingredients %}
+            {% set food = foods.get(ingredient.food_item_id) %}
+            <article class="list-group-item version-read-ingredient ingredient-summary-row" data-version-ingredient>
+              <h3 class="h4 mb-2 version-read-ingredient-name ingredient-food-cell">
+                {% if food %}
+                  <a href="/foods/{{ food.id }}">{{ food.emoji or "🍽️" }} {{ food.canonical_name }}</a>
+                  {% if food.is_archived %}<span class="badge bg-secondary-lt text-secondary-lt-fg ms-1">Archived</span>{% endif %}
+                {% else %}
+                  {{ ingredient.resolved_name or "Unresolved" }}
+                {% endif %}
+              </h3>
+              <dl class="version-read-ingredient-metrics ingredient-summary-metrics" aria-label="Nutrition and mass">
+                <div><dt>Mass</dt><dd>{{ "%.0f"|format(ingredient.mass_g) }} g</dd></div>
+                <div><dt>Kcal</dt><dd>{% if food %}{{ "%.0f"|format(food.kcal_per_100g) }}{% else %}—{% endif %}</dd></div>
+                <div><dt>Protein</dt><dd>{% if food %}{{ "%.1f"|format(food.protein_per_100g) }} g{% else %}—{% endif %}</dd></div>
+                <div><dt>Fat</dt><dd>{% if food %}{{ "%.1f"|format(food.fat_per_100g) }} g{% else %}—{% endif %}</dd></div>
+                <div><dt>Carbs</dt><dd>{% if food %}{{ "%.1f"|format(food.carbs_per_100g) }} g{% else %}—{% endif %}</dd></div>
+                <div class="contribution-cell" aria-label="Total recipe kcal"><dt>Total</dt><dd>{{ "%.0f"|format(ingredient.kcal_contribution or 0) }}</dd></div>
+              </dl>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="version-read-aside" data-version-read-aside aria-label="Share and export">
+      {% if is_confirmed %}
+        <section class="card card-sm version-read-external-card share-export-panel" data-version-read-external-actions>
+          <div class="card-header"><h2 class="card-title">Share and export</h2></div>
+          <div class="card-body version-read-external-services">
+            <section class="version-read-service telegram-preview-card" aria-labelledby="telegram-share-title-{{ version.id }}">
+              <h3 class="h4" id="telegram-share-title-{{ version.id }}">Telegram</h3>
+              <details class="telegram-preview-disclosure">
+                <summary>Telegram preview</summary>
+                <pre class="telegram-preview-message" data-telegram-preview>{{ telegram_preview_text }}</pre>
+                <div class="version-read-preview-actions">
+                  <button type="button" class="btn btn-outline-secondary" data-copy-preview>{{ tabler_icon("copy") }} Copy preview</button>
+                  <span class="small text-secondary" data-copy-status aria-live="polite"></span>
+                </div>
+              </details>
+              {% if can_mutate %}
+                <form method="post" action="/versions/{{ version.id }}/post-to-telegram" class="telegram-post-action version-read-external-form" data-version-external-form>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-primary">{{ tabler_icon("send") }} <span>{% if telegram_is_stale %}Update Telegram post{% elif telegram_post %}Telegram is current{% else %}Post into Домашнее КБЖУ{% endif %}</span></button>
+                  <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+                </form>
+              {% endif %}
+            </section>
+
+            <section class="version-read-service fatsecret-panel" aria-labelledby="fatsecret-title-{{ version.id }}">
+              <div class="version-read-service-heading">
+                <h3 class="h4 mb-0" id="fatsecret-title-{{ version.id }}">FatSecret</h3>
+                {% if fatsecret_export %}
+                  {% set fatsecret_status = fatsecret_export.status.value %}
+                  <span class="badge {% if fatsecret_status == 'success' %}bg-green-lt text-green-lt-fg{% elif fatsecret_status == 'failed' %}bg-red-lt text-red-lt-fg{% else %}bg-yellow-lt text-yellow-lt-fg{% endif %}">{{ fatsecret_status }}</span>
+                {% endif %}
+              </div>
+              {% if fatsecret_success %}
+                <p class="text-secondary">Food ID: {{ fatsecret_export.fatsecret_food_id }}</p>
+              {% elif fatsecret_export and fatsecret_export.error_message %}
+                <div class="alert alert-danger" role="alert">Last error: {{ fatsecret_export.error_message }}</div>
+              {% endif %}
+
+              {% if can_mutate %}
+                <div class="version-read-fatsecret-actions">
+                  {% if fatsecret_success %}
+                    <button type="button" class="btn btn-outline-secondary" disabled aria-disabled="true"><span class="version-read-fatsecret-mark" aria-hidden="true">FS</span><span>Created in FatSecret</span></button>
+                  {% else %}
+                    <form method="post" action="/versions/{{ version.id }}/export-fatsecret" class="version-read-external-form" data-version-external-form>
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" class="btn btn-primary"><span class="version-read-fatsecret-mark" aria-hidden="true">FS</span><span>{% if fatsecret_has_history %}Export revised food to FatSecret{% else %}Create new food in FatSecret{% endif %}</span></button>
+                      <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+                    </form>
+                  {% endif %}
+                  <span class="small text-secondary">Add 100 g:</span>
+                  <form method="post" action="/versions/{{ version.id }}/fatsecret-diary" class="version-read-meal-form version-read-external-form" data-version-external-form>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" name="meal" value="breakfast" class="btn btn-outline-secondary">{{ tabler_icon("sunrise") }} <span>Breakfast</span></button>
+                    <button type="submit" name="meal" value="lunch" class="btn btn-outline-secondary">{{ tabler_icon("sun") }} <span>Lunch</span></button>
+                    <button type="submit" name="meal" value="dinner" class="btn btn-outline-secondary">{{ tabler_icon("moon") }} <span>Dinner</span></button>
+                    <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+                  </form>
+                </div>
+              {% endif %}
+            </section>
+          </div>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>

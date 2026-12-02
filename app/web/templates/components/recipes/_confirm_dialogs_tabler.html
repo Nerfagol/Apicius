@@ -1,0 +1,94 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+
+{% macro version_delete_dialog(csrf_token) -%}
+<dialog
+  class="recipe-history-dialog recipe-version-delete-dialog"
+  id="version-delete-dialog"
+  data-version-delete-dialog
+  aria-labelledby="version-delete-dialog-title"
+  aria-describedby="version-delete-dialog-description"
+>
+  <div class="card recipe-history-dialog-card">
+    <div class="card-header">
+      <div>
+        <div class="text-danger text-uppercase fw-semibold small mb-1">Permanent action</div>
+        <h2 class="card-title" id="version-delete-dialog-title">Delete <span data-version-delete-name></span>?</h2>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-icon btn-outline-secondary" data-version-delete-dismiss aria-label="Close version deletion">
+          {{ tabler_icon("x") }}
+        </button>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="text-secondary mb-0" id="version-delete-dialog-description">This removes the version and its local integration records. Later version numbers will be updated.</p>
+    </div>
+    <form method="post" action="" class="card-footer recipe-history-dialog-actions" data-version-delete-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="button" class="btn btn-outline-secondary" data-version-delete-close>Cancel</button>
+      <button type="submit" class="btn btn-danger" data-version-delete-submit>Delete version</button>
+      <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+    </form>
+  </div>
+</dialog>
+{%- endmacro %}
+
+{% macro copy_dialog(csrf_token) -%}
+<dialog class="recipe-catalogue-dialog" id="recipe-copy-dialog" data-recipe-copy-dialog aria-labelledby="recipe-copy-dialog-title" aria-describedby="recipe-copy-dialog-description">
+  <div class="card recipe-catalogue-dialog-card">
+    <div class="card-header">
+      <h2 class="card-title" id="recipe-copy-dialog-title">Copy recipe?</h2>
+      <div class="card-actions"><button type="button" class="btn btn-icon btn-outline-secondary" data-recipe-copy-dismiss aria-label="Close copy confirmation">{{ tabler_icon("x") }}</button></div>
+    </div>
+    <div class="card-body"><p class="text-secondary mb-0" id="recipe-copy-dialog-description">Create <strong>Copy of <span data-recipe-copy-name></span></strong> from the latest saved version. The copy will start at v1 without a cover image.</p></div>
+    <form method="post" action="" class="card-footer recipe-catalogue-dialog-actions" data-recipe-copy-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="button" class="btn btn-outline-secondary" data-recipe-copy-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Create copy</button>
+      <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+    </form>
+  </div>
+</dialog>
+{%- endmacro %}
+
+{% macro archive_dialog(csrf_token) -%}
+<dialog class="recipe-catalogue-dialog recipe-archive-dialog" id="recipe-archive-dialog" data-recipe-archive-dialog aria-labelledby="recipe-archive-dialog-title" aria-describedby="recipe-archive-dialog-description">
+  <div class="card recipe-catalogue-dialog-card">
+    <div class="card-header">
+      <div>
+        <div class="text-secondary text-uppercase fw-semibold small mb-1">Hide from active recipes</div>
+        <h2 class="card-title" id="recipe-archive-dialog-title">Archive recipe?</h2>
+      </div>
+      <div class="card-actions"><button type="button" class="btn btn-icon btn-outline-secondary" data-recipe-archive-dismiss aria-label="Close archive confirmation">{{ tabler_icon("x") }}</button></div>
+    </div>
+    <div class="card-body"><p class="text-secondary mb-0" id="recipe-archive-dialog-description"><strong data-recipe-archive-name></strong> will leave the active catalogue and dashboard. Its versions stay available and it can be restored anytime.</p></div>
+    <form method="post" action="" class="card-footer recipe-catalogue-dialog-actions" data-recipe-archive-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="button" class="btn btn-outline-secondary" data-recipe-archive-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-recipe-archive-submit>Archive recipe</button>
+      <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+    </form>
+  </div>
+</dialog>
+{%- endmacro %}
+
+{% macro family_delete_dialog(csrf_token) -%}
+<dialog class="recipe-catalogue-dialog recipe-delete-dialog" id="recipe-delete-dialog" data-recipe-delete-dialog aria-labelledby="recipe-delete-dialog-title" aria-describedby="recipe-delete-dialog-description">
+  <div class="card recipe-catalogue-dialog-card">
+    <div class="card-header">
+      <div>
+        <div class="text-danger text-uppercase fw-semibold small mb-1">Permanent action</div>
+        <h2 class="card-title" id="recipe-delete-dialog-title">Delete recipe?</h2>
+      </div>
+      <div class="card-actions"><button type="button" class="btn btn-icon btn-outline-secondary" data-recipe-delete-dismiss aria-label="Close recipe deletion">{{ tabler_icon("x") }}</button></div>
+    </div>
+    <div class="card-body"><p class="text-secondary mb-0" id="recipe-delete-dialog-description">All versions of <strong data-recipe-delete-name></strong> will be deleted. Are you sure?</p></div>
+    <form method="post" action="" class="card-footer recipe-catalogue-dialog-actions" data-recipe-delete-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="button" class="btn btn-outline-secondary" data-recipe-delete-close>Cancel</button>
+      <button type="submit" class="btn btn-danger" data-recipe-delete-submit>Delete recipe</button>
+      <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+    </form>
+  </div>
+</dialog>
+{%- endmacro %}

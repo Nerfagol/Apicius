@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-shell admin-page">
+  <section class="page-header"><div><p class="eyebrow">Admin</p><h1>Integrations</h1><p class="page-lede">Technical health and retry controls. Secrets are never displayed.</p></div></section>
+
+  <section class="panel">
+    <h2>Application links</h2>
+    <p><strong>APP_BASE_URL:</strong> {{ settings.app_base_url }}</p>
+    {% if app_url_warning %}<p class="notice warning">{{ app_url_warning }}</p>{% endif %}
+  </section>
+
+  <section class="panel admin-export-panel">
+    <h2>Backup and portable export</h2>
+    <p>Download foods, synonyms, recipe families, versions, ingredients, and nutrition values as UTF-8 JSON.</p>
+    <p class="muted">The portable export excludes users, login sessions, credentials, Telegram payloads, and integration audit records. Use PostgreSQL <code>pg_dump</code> for a complete restorable backup.</p>
+    <a class="button-link" href="/admin/export/household.json" download>Download household data</a>
+  </section>
+
+  <section class="panel">
+    <h2>Telegram</h2>
+    <dl>
+      <dt>Update mode</dt><dd>{{ settings.telegram_update_mode }}</dd>
+      <dt>Bot token</dt><dd>{{ "Configured" if settings.telegram_bot_token else "Missing" }}</dd>
+      <dt>Configured bot</dt><dd>{{ "@" ~ settings.telegram_bot_username.lstrip("@") if settings.telegram_bot_username else "Not configured" }}</dd>
+      <dt>Webhook URL</dt><dd>{{ settings.telegram_webhook_url or "Not configured" }}</dd>
+      <dt>Private channel</dt><dd>{{ "Configured" if settings.telegram_private_channel_id else "Missing" }}</dd>
+      <dt>Worker heartbeat</dt><dd>{{ heartbeat.at if heartbeat else "Not observed" }}</dd>
+      <dt>Inbox</dt><dd>{{ inbox_counts }}</dd>
+      <dt>Outbox</dt><dd>{{ outbox_counts }}</dd>
+    </dl>
+    <form method="post" action="/admin/integrations/test-telegram"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Run safe Telegram check</button></form>
+    {% if diagnostic %}
+      <p class="notice {{ 'success' if diagnostic.ok else 'error' }}">{{ diagnostic }}</p>
+      {% if diagnostic.channel %}
+        <p><strong>Channel check:</strong> {{ diagnostic.channel }} — {{ diagnostic.channel_membership }}; posting {{ "allowed" if diagnostic.can_post_messages else "not allowed" }}.</p>
+      {% endif %}
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Optional providers</h2>
+    <p><strong>Gemini text:</strong> {{ "Configured" if settings.gemini_api_key else "Local parser fallback" }}</p>
+    <p><strong>Gemini vision:</strong> {{ "Configured" if settings.gemini_api_key else "Unavailable" }}</p>
+    <p><strong>FatSecret OAuth1 export:</strong> {{ "Configured" if settings.fatsecret_consumer_key and settings.fatsecret_consumer_secret else "Unavailable" }}</p>
+    <p><strong>FatSecret OAuth2 lookup:</strong> {{ "Configured" if settings.fatsecret_client_id and settings.fatsecret_client_secret else "OAuth1 fallback or unavailable" }}</p>
+    <p><strong>Capabilities in use:</strong> reviewed autocomplete/search {{ "enabled" if settings.enable_fatsecret_autocomplete else "disabled" }}, custom-food export {{ "enabled" if settings.enable_fatsecret_create_custom_food else "disabled" }}, per-user diary credentials for {{ settings.fatsecret_user_auths|length }} user(s).</p>
+    <p>Diagnostics do not create FatSecret foods or diary entries. FatSecret categories and barcode lookup are intentionally unused.</p>
+  </section>
+
+  {% if failed_outbox %}
+    <section class="data-table-card"><h2>Failed Telegram jobs</h2><div class="table-wrap"><table><thead><tr><th>Type</th><th>Error</th><th>Attempts</th><th></th></tr></thead><tbody>
+    {% for job in failed_outbox %}<tr><td>{{ job.event_type }}</td><td>{{ job.last_error }}</td><td>{{ job.attempts }}</td><td><form method="post" action="/admin/integrations/outbox/{{ job.id }}/retry"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="compact-button">Retry</button></form></td></tr>{% endfor %}
+    </tbody></table></div></section>
+  {% endif %}
+  {% if failed_inbox %}
+    <section class="data-table-card"><h2>Failed Telegram updates</h2><div class="table-wrap"><table><thead><tr><th>Update</th><th>Error</th><th>Attempts</th><th></th></tr></thead><tbody>
+    {% for job in failed_inbox %}<tr><td>{{ job.update_id }}</td><td>{{ job.last_error }}</td><td>{{ job.attempts }}</td><td><form method="post" action="/admin/integrations/inbox/{{ job.id }}/retry"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="compact-button">Retry</button></form></td></tr>{% endfor %}
+    </tbody></table></div></section>
+  {% endif %}
+</div>
+{% endblock %}

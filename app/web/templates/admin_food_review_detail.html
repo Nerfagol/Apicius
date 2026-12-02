@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-shell admin-review-page">
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Food integrity · {{ run.period_key }}</p>
+      <h1>Monthly review</h1>
+      <p class="page-lede">{{ run.candidate_count }} deterministic candidates · {{ run.proposal_count }} Gemini proposals · <span class="status-pill">{{ run.status.value }}</span></p>
+    </div>
+    <a class="button-link secondary" href="/admin/food-reviews">All reviews</a>
+  </section>
+
+  {% if notice %}<div class="notice-banner" role="status">{{ notice }}</div>{% endif %}
+  {% if error %}<div class="notice-banner error" role="alert">{{ error }}</div>{% endif %}
+
+  {% if run.status.value == "failed" %}
+  <section class="panel danger-zone">
+    <h2>Gemini review failed</h2>
+    <p>{{ run.error_message }}</p>
+    <p class="muted">The deterministic candidates below were retained. No catalog mutations occurred.</p>
+    <form method="post" action="/admin/food-reviews/{{ run.id }}/retry"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Retry Gemini review</button></form>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    <details>
+      <summary><strong>Deterministic candidate evidence ({{ candidate_groups|length }})</strong></summary>
+      <div class="review-candidate-grid">
+      {% for group in candidate_groups %}
+        <article class="review-evidence-card">
+          <h3>{{ group.candidate_kind|replace('_', ' ')|title }}</h3>
+          <p class="muted">{{ group.evidence }}</p>
+          <ul>{% for food in group.foods %}<li><a href="/foods/{{ food.id }}">{{ food.name }}</a> · {{ food.nutrition_per_100g.kcal }} kcal{% if food.archived %} · archived{% endif %}</li>{% endfor %}</ul>
+        </article>
+      {% else %}
+        <p>No deterministic concerns were found.</p>
+      {% endfor %}
+      </div>
+    </details>
+  </section>
+
+  <section class="review-proposal-stack" aria-label="Gemini proposals">
+  {% for proposal in proposals %}
+    <article class="panel review-proposal-card" id="proposal-{{ proposal.id }}" data-review-proposal>
+      <header class="section-heading-row">
+        <div>
+          <p class="eyebrow">{{ proposal.kind.value|replace('_', ' ') }}</p>
+          <h2>Confidence {{ "%.0f"|format(proposal.confidence * 100) }}%</h2>
+        </div>
+        <span class="status-pill">{{ proposal.status.value }}</span>
+      </header>
+      <p>{{ proposal.reasoning }}</p>
+      {% set target_key = proposal.suggested_target_id|string if proposal.suggested_target_id else none %}
+      <div class="table-wrap">
+        <table class="compact-catalog-table review-comparison-table">
+          <thead><tr><th>Food</th><th>kcal</th><th>Protein</th><th>Fat</th><th>Carbs</th></tr></thead>
+          <tbody>
+          {% for food_id in proposal.source_food_ids %}
+            {% set item = proposal_food_map.get(food_id) %}
+            {% if item %}
+            <tr{% if food_id == target_key %} class="is-review-target"{% endif %}>
+              <td><span class="review-food-name"><a href="/foods/{{ item.id }}">{{ item.canonical_name }}</a>{% if food_id == target_key %}<span class="review-target-badge">Suggested target</span>{% endif %}</span></td>
+              <td class="review-nutrition-value">{{ "%.0f"|format(item.kcal_per_100g) }}</td>
+              <td class="review-nutrition-value">{{ "%.1f"|format(item.protein_per_100g) }}</td>
+              <td class="review-nutrition-value">{{ "%.1f"|format(item.fat_per_100g) }}</td>
+              <td class="review-nutrition-value">{{ "%.1f"|format(item.carbs_per_100g) }}</td>
+            </tr>
+            {% endif %}
+          {% endfor %}
+          {% if target_key and target_key not in proposal.source_food_ids %}
+            {% set item = proposal_food_map.get(target_key) %}
+            {% if item %}
+            <tr class="is-review-target">
+              <td><span class="review-food-name"><a href="/foods/{{ item.id }}">{{ item.canonical_name }}</a><span class="review-target-badge">Suggested target</span></span></td>
+              <td class="review-nutrition-value">{{ "%.0f"|format(item.kcal_per_100g) }}</td>
+              <td class="review-nutrition-value">{{ "%.1f"|format(item.protein_per_100g) }}</td>
+              <td class="review-nutrition-value">{{ "%.1f"|format(item.fat_per_100g) }}</td>
+              <td class="review-nutrition-value">{{ "%.1f"|format(item.carbs_per_100g) }}</td>
+            </tr>
+            {% endif %}
+          {% endif %}
+          </tbody>
+        </table>
+      </div>
+      {% if proposal.warnings %}
+      <aside class="review-warning-list" aria-label="Review warnings">
+        <strong>Warnings</strong>
+        <ul>{% for warning in proposal.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+      </aside>
+      {% endif %}
+      {% if discussion_by_proposal.get(proposal.id) %}
+      <details><summary>Discussion history</summary>
+        <ol class="review-discussion-list">{% for message in discussion_by_proposal[proposal.id] %}<li><strong>{{ message.role.value|title }}:</strong> {{ message.content }}</li>{% endfor %}</ol>
+      </details>
+      {% endif %}
+      {% if proposal.error_message %}<div class="notice-banner error">{{ proposal.error_message }}</div>{% endif %}
+      {% if proposal.status.value == "pending" %}
+      <div class="review-proposal-actions">
+        {% if proposal.kind.value in ["exact_duplicate_merge", "semantic_duplicate_merge", "archive_candidate"] %}
+          {% if confirm_proposal_id == proposal.id %}
+          <form method="post" action="/admin/food-reviews/proposals/{{ proposal.id }}/approve" class="confirmation-card" data-preserve-review-position>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="revision" value="{{ proposal.revision }}">
+            <input type="hidden" name="confirmed" value="true">
+            <div class="confirmation-copy">
+              <strong>Final confirmation</strong>
+              <p>Execute this {{ proposal.kind.value|replace('_', ' ') }} now? Gemini cannot perform this action itself.</p>
+            </div>
+            <div class="review-confirmation-actions">
+              <a class="button-link secondary" href="/admin/food-reviews/{{ run.id }}#proposal-{{ proposal.id }}" data-preserve-review-position>Cancel</a>
+              <button type="submit" class="danger-button">Confirm and execute</button>
+            </div>
+          </form>
+          {% else %}
+          <form method="post" action="/admin/food-reviews/proposals/{{ proposal.id }}/approve" data-preserve-review-position>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="revision" value="{{ proposal.revision }}">
+            <button type="submit">Approve</button>
+          </form>
+          {% endif %}
+        {% endif %}
+        <form method="post" action="/admin/food-reviews/proposals/{{ proposal.id }}/reject" data-preserve-review-position>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="revision" value="{{ proposal.revision }}">
+          <button type="submit" class="secondary">Reject</button>
+        </form>
+      </div>
+      {% endif %}
+    </article>
+  {% else %}
+    <section class="panel empty-state"><strong>No Gemini proposals</strong><span>The candidate evidence remains available for manual review.</span></section>
+  {% endfor %}
+  </section>
+</div>
+{% endblock %}

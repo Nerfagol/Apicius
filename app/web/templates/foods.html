@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-shell foods-page">
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Food catalog</p>
+      <h1>Foods and synonyms</h1>
+      <p class="page-lede">Search local foods used for gram-based recipe nutrition.</p>
+      <div class="category-filter-strip" aria-label="Catalog status">
+        <a class="category-filter-chip" href="/foods?view=active" {% if catalog_view == 'active' %}aria-current="page"{% endif %}>Active</a>
+        <a class="category-filter-chip" href="/foods?view=archived" {% if catalog_view == 'archived' %}aria-current="page"{% endif %}>Archived</a>
+        <a class="category-filter-chip" href="/foods?view=all" {% if catalog_view == 'all' %}aria-current="page"{% endif %}>All</a>
+      </div>
+    </div>
+    {% if current_user.role.value in ["admin", "member"] %}
+      <div class="page-header-actions">
+        <button type="button" data-ui-dialog-open="create-food-dialog">Add food</button>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if current_user.role.value in ["admin", "member"] %}
+  <dialog class="ui-dialog creation-dialog" id="create-food-dialog" data-ui-dialog aria-labelledby="create-food-title">
+    <div class="ui-dialog-shell">
+      <header class="ui-dialog-header">
+        <div>
+          <p class="eyebrow">Food catalog</p>
+          <h2 id="create-food-title">Add food</h2>
+          <p class="muted">Nutrition values are stored per 100 g.</p>
+        </div>
+        <button type="button" class="secondary icon-only-button" data-ui-dialog-close aria-label="Close add food form">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <form method="post" action="/foods" class="grid-form dialog-form" data-ui-dialog-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <fieldset class="form-section form-section-wide">
+          <legend>Food details</legend>
+          <div class="grid-form">
+            <label>Name <input name="canonical_name" autocomplete="off" required></label>
+            <label>Emoji <input name="emoji" value="{{ default_emoji }}"></label>
+            <label>Category
+              <select name="category">
+                {% for category in categories %}<option value="{{ category }}" {% if category == default_category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>State <select name="state">{% for state in states %}<option value="{{ state }}">{{ state }}</option>{% endfor %}</select></label>
+            <label>Source <select name="source">{% for source in sources %}<option value="{{ source }}">{{ source }}</option>{% endfor %}</select></label>
+          </div>
+        </fieldset>
+        <fieldset class="form-section form-section-wide">
+          <legend>Nutrition per 100 g</legend>
+          <div class="nutrition-field-grid">
+            <label>Calories <input name="kcal_per_100g" inputmode="decimal" required><span class="form-help">kcal</span></label>
+            <label>Protein <input name="protein_per_100g" inputmode="decimal" required><span class="form-help">grams</span></label>
+            <label>Fat <input name="fat_per_100g" inputmode="decimal" required><span class="form-help">grams</span></label>
+            <label>Carbs <input name="carbs_per_100g" inputmode="decimal" required><span class="form-help">grams</span></label>
+            <label>Fibre <input name="fiber_per_100g" inputmode="decimal"><span class="form-help">grams, optional</span></label>
+          </div>
+        </fieldset>
+        <footer class="ui-dialog-actions">
+          <button type="button" class="secondary" data-ui-dialog-close>Cancel</button>
+          <button type="submit">Create food</button>
+          <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+  {% endif %}
+
+  <section class="data-table-card catalog-ledger food-catalog-card" data-catalog data-table-filter="foods" data-sort-default="name" data-sort-direction-default="asc">
+    <div class="section-heading-row">
+      <div>
+        <h2>Food catalog</h2>
+        <p class="muted">Use these foods when building recipes and resolving Telegram ingredients.</p>
+      </div>
+    </div>
+    <div class="catalog-toolbar">
+      <label class="filter-control" for="foods-filter">Filter foods
+        <input
+          id="foods-filter"
+          type="search"
+          aria-label="Search by food, category, state, or source"
+          data-catalog-search
+          autocomplete="off"
+        >
+      </label>
+      <div class="catalog-mobile-sort">
+        <label for="foods-sort">Sort by</label>
+        <select id="foods-sort" data-catalog-sort-select>
+          <option value="name">Name</option>
+          <option value="category">Category</option>
+          <option value="kcal">Calories</option>
+          <option value="protein">Protein</option>
+        </select>
+        <button type="button" class="secondary sort-direction-button" data-catalog-sort-direction aria-label="Reverse sort direction">↑</button>
+      </div>
+      <button type="button" class="secondary catalog-filter-toggle" data-catalog-filter-toggle aria-controls="foods-filter-drawer" aria-expanded="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 6h8m4 0h4M4 12h3m4 0h9M4 18h10m4 0h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="6" r="2" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="18" r="2" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Filter</span><span class="catalog-filter-count" data-catalog-filter-count hidden aria-hidden="true"></span>
+      </button>
+    </div>
+    <dialog class="catalog-filter-drawer" id="foods-filter-drawer" data-catalog-filter-panel aria-labelledby="foods-filter-title">
+      <div class="catalog-filter-drawer-shell">
+        <header class="catalog-filter-drawer-header">
+          <div><h2 id="foods-filter-title">Filter foods</h2><p class="muted">Filters update the catalogue immediately.</p></div>
+          <button type="button" class="secondary icon-only-button" data-catalog-filter-close aria-label="Close food filters">×</button>
+        </header>
+        <fieldset class="catalog-filter-fieldset">
+          <legend>Category</legend>
+          <div class="category-filter-strip" data-category-filters aria-label="Filter foods by category">
+            <button type="button" class="category-filter-chip" data-category-value="" aria-pressed="true">All</button>
+            {% for category in categories %}<button type="button" class="category-filter-chip" data-category-value="{{ category }}" aria-pressed="false">{{ category }}</button>{% endfor %}
+          </div>
+        </fieldset>
+        <footer class="catalog-filter-drawer-footer">
+          <button type="button" class="secondary" data-catalog-filter-clear>Clear filters</button>
+          <button type="button" data-catalog-filter-close>Done</button>
+        </footer>
+      </div>
+    </dialog>
+    <div class="catalog-result-line"><span data-catalog-status aria-live="polite"></span></div>
+    <div class="table-wrap">
+      <table id="foods-table" class="compact-catalog-table food-ledger-table">
+        <thead><tr><th></th><th aria-sort="ascending"><button type="button" class="sort-header" data-sort-key="name">Name</button></th><th aria-sort="none"><button type="button" class="sort-header" data-sort-key="category">Category</button></th><th>State</th><th aria-sort="none" class="numeric-cell"><button type="button" class="sort-header" data-sort-key="kcal">kcal</button></th><th aria-sort="none" class="numeric-cell"><button type="button" class="sort-header" data-sort-key="protein">P</button></th><th class="numeric-cell">F</th><th class="numeric-cell">C</th><th>Usage</th><th>Source</th></tr></thead>
+        <tbody>
+        {% for food in foods %}
+          <tr class="catalog-row food-catalog-row" data-filter-row data-category="{{ food.category }}" data-search-text="{{ food.canonical_name }} {{ food.category }} {{ food.state.value }} {{ food.source.value }}" data-sort-name="{{ food.canonical_name|lower }}" data-sort-category="{{ food.category|lower }}" data-sort-kcal="{{ food.kcal_per_100g }}" data-sort-protein="{{ food.protein_per_100g }}">
+            <td class="food-emoji-cell" data-label="Icon">{{ food.emoji }}</td>
+            <td class="catalog-primary-cell" data-label="Name"><a href="/foods/{{ food.id }}">{{ food.canonical_name }}</a>{% if food.is_archived %} <span class="status-pill">archived</span>{% endif %}</td>
+            <td class="catalog-category-cell" data-label="Category"><span class="category-pill">{{ food.category }}</span></td>
+            <td data-label="State">{{ food.state.value }}</td>
+            <td class="numeric-cell nutrition-ledger-value" data-label="kcal">{{ "%.0f"|format(food.kcal_per_100g) }}</td>
+            <td class="numeric-cell nutrition-ledger-value" data-label="Protein">{{ "%.1f"|format(food.protein_per_100g) }}</td>
+            <td class="numeric-cell nutrition-ledger-value" data-label="Fat">{{ "%.1f"|format(food.fat_per_100g) }}</td>
+            <td class="numeric-cell nutrition-ledger-value" data-label="Carbs">{{ "%.1f"|format(food.carbs_per_100g) }}</td>
+            <td data-label="Usage">{{ usage_map[food.id].recipe_versions }} recipes</td>
+            <td data-label="Source">{{ food.source.value }}</td>
+            <td class="mobile-ledger-summary food-mobile-summary">
+              <div class="mobile-summary-line mobile-summary-primary-line">
+                <span class="mobile-food-identity"><span aria-hidden="true">{{ food.emoji }}</span><a href="/foods/{{ food.id }}">{{ food.canonical_name }}</a></span>
+                <span class="category-pill">{{ food.category }}</span>
+              </div>
+              <div class="mobile-summary-line mobile-macro-line">
+                <span><small>State</small>{{ food.state.value }}</span>
+                <span><small>kcal</small>{{ "%.0f"|format(food.kcal_per_100g) }}</span>
+                <span><small>P</small>{{ "%.1f"|format(food.protein_per_100g) }}</span>
+                <span><small>F</small>{{ "%.1f"|format(food.fat_per_100g) }}</span>
+                <span><small>C</small>{{ "%.1f"|format(food.carbs_per_100g) }}</span>
+                <span><small>Used</small>{{ usage_map[food.id].recipe_versions }}</span>
+                <span><small>Source</small>{{ food.source.value }}</span>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr class="empty-table-row"><td colspan="10"><div class="empty-state"><strong>No foods here</strong><span>Change the status filter or add a food.</span></div></td></tr>
+        {% endfor %}
+          <tr data-filter-empty hidden><td colspan="10"><div class="empty-state"><strong>No matching foods</strong><span>Try another search or category.</span></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

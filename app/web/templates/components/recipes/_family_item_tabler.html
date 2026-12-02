@@ -1,0 +1,82 @@
+{% from "components/recipes/_status_tabler.html" import recipe_archive_badge, recipe_status_badge, recipe_status_labels %}
+{% from "components/recipes/_category_tabler.html" import recipe_category_badge, recipe_category_icon %}
+{% from "components/recipes/_metrics_tabler.html" import recipe_summary_metrics %}
+{% from "components/recipes/_action_triggers_tabler.html" import recipe_family_more_menu %}
+
+{% macro recipe_family_item(family, latest, can_mutate, csrf_token, home_preview=False) -%}
+{% set home_href = "/versions/" ~ latest.id if latest else "/recipes/" ~ family.id %}
+<li
+  class="list-group-item recipe-family-item{% if family.is_archived %} is-archived{% endif %}{% if home_preview %} is-home-preview{% endif %}"
+  data-recipe-family-item
+  aria-labelledby="recipe-family-title-{{ family.id }}"{% if home_preview %}
+  data-home-recipe-card
+  data-home-recipe-title="{{ family.title }}"{% else %}
+  data-filter-row
+  data-family-archived="{{ 'true' if family.is_archived else 'false' }}"
+  data-category="{{ family.category }}"
+  data-tags="{{ family.tags|map(attribute='normalized_name')|join('|||') }}"
+  data-planning-labels="{{ family.planning_labels|map(attribute='label')|map('lower')|join('|||') }}"
+  data-search-text="{{ family.title }} {{ family.category }} {{ family.tag_names|join(' ') }} {{ family.planning_label_names|join(' ') }} {{ 'archived' if family.is_archived else 'active' }} {{ latest.status.value if latest else '' }} {{ recipe_status_labels.get(latest.status.value, latest.status.value|replace('_', ' ')|title) if latest else '' }} {{ latest.kcal_per_100g if latest else '' }} {{ latest.protein_per_100g if latest else '' }}"
+  data-sort-name="{{ family.title|lower }}"
+  data-sort-category="{{ family.category|lower }}"
+  data-sort-updated="{{ family.updated_at.isoformat() }}"
+  data-sort-kcal="{{ latest.kcal_per_100g if latest else 0 }}"
+  data-sort-protein="{{ latest.protein_per_100g if latest else 0 }}"{% endif %}
+>
+  <{{ "a" if home_preview else "div" }} class="recipe-family-cover{% if not family.cover_image_path %} is-placeholder{% endif %}{% if home_preview %} recipe-family-cover-link{% endif %}" data-recipe-family-cover{% if home_preview %} href="{{ home_href }}" aria-label="{{ 'Open latest version of' if latest else 'Open recipe history for' }} {{ family.title }}"{% endif %}>
+    {% if family.cover_image_path %}
+      <img
+        src="/recipes/{{ family.id }}/cover?v={{ family.cover_image_updated_at.isoformat() if family.cover_image_updated_at else family.updated_at.isoformat() }}"
+        alt="Photo of {{ family.title }}"
+        width="1200"
+        height="675"
+        loading="lazy"
+        decoding="async"
+        data-recipe-cover-image
+      >
+    {% else %}
+      <div class="recipe-family-cover-placeholder" role="img" aria-label="No image for {{ family.title }}">
+        {{ recipe_category_icon(family.category) }}
+        <span>{{ family.category }}</span>
+      </div>
+    {% endif %}
+    {% if latest %}<span class="badge bg-white text-primary recipe-family-cover-version" aria-hidden="true">v{{ latest.version_number }}</span>{% endif %}
+    <div class="recipe-family-cover-archive">{{ recipe_archive_badge(family.is_archived, label="Family archived", catalogue=True) }}</div>
+  </{{ "a" if home_preview else "div" }}>
+
+  <div class="recipe-family-card-body{% if can_mutate %} has-actions{% endif %}">
+    <div class="recipe-family-identity">
+      <div class="recipe-family-card-heading">
+        <h3 class="recipe-family-card-title" id="recipe-family-title-{{ family.id }}">
+          <a class="recipe-family-link" href="{{ home_href if home_preview else '/recipes/' ~ family.id }}">{{ family.title }}<span class="visually-hidden"> &mdash; {{ 'latest version' if home_preview and latest else 'version history' }}</span></a>
+        </h3>
+      </div>
+    </div>
+
+    <div class="recipe-family-context">
+      <div class="recipe-family-version-context">
+        {% if latest %}
+          <a class="recipe-family-latest recipe-family-open-latest" href="/versions/{{ latest.id }}">Open latest &middot; v{{ latest.version_number }}<span class="visually-hidden"> for {{ family.title }}</span></a>
+        {% else %}
+          <span class="text-secondary recipe-family-latest">No saved version</span>
+        {% endif %}
+        <span class="recipe-family-version-count" data-recipe-version-count>{{ family.versions|length }} {{ "version" if family.versions|length == 1 else "versions" }}</span>
+        {% if home_preview and latest %}<span class="recipe-home-status">{{ recipe_status_badge(latest.status, humanize=True) }}</span>{% endif %}
+      </div>
+      <div class="recipe-family-category">
+        {{ recipe_category_badge(family) }}
+      </div>
+    </div>
+
+    <div class="recipe-family-saved"><span>Last changed</span> <time datetime="{{ family.updated_at.isoformat() }}">{{ family.updated_at|human_datetime(app_timezone) }}</time></div>
+
+    {{ recipe_summary_metrics(latest, include_weight=False, compact=True) }}
+
+    {% if can_mutate %}
+      <div class="recipe-family-actions" data-recipe-family-actions>
+        {{ recipe_family_more_menu(family, latest, csrf_token, catalog_view, gemini_image_available) }}
+      </div>
+    {% endif %}
+  </div>
+</li>
+{%- endmacro %}

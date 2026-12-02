@@ -1,0 +1,56 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+{% macro recipe_navigation(current_path, current_user, csrf_token) -%}
+<nav class="recipe-shell-primary-nav" aria-label="Primary navigation">
+  <a class="recipe-shell-nav-link{% if current_path == '/' %} active{% endif %}" href="/"{% if current_path == "/" %} aria-current="page"{% endif %}>
+    <span class="recipe-shell-nav-icon">{{ tabler_icon("home") }}</span>
+    <span>Home</span>
+  </a>
+  <a class="recipe-shell-nav-link{% if current_path.startswith('/foods') %} active{% endif %}" href="/foods"{% if current_path.startswith("/foods") %} aria-current="page"{% endif %}>
+    <span class="recipe-shell-nav-icon">{{ tabler_icon("tools-kitchen-2") }}</span>
+    <span>Foods</span>
+  </a>
+  <a class="recipe-shell-nav-link{% if current_path.startswith('/recipes') or current_path.startswith('/versions') %} active{% endif %}" href="/recipes"{% if current_path.startswith("/recipes") or current_path.startswith("/versions") %} aria-current="page"{% endif %}>
+    <span class="recipe-shell-nav-icon">{{ tabler_icon("book-2") }}</span>
+    <span>Recipes</span>
+  </a>
+</nav>
+
+<div class="recipe-shell-account">
+  <button
+    type="button"
+    class="btn btn-icon btn-outline-secondary recipe-shell-account-trigger"
+    popovertarget="recipe-shell-account-menu"
+    aria-haspopup="menu"
+    aria-label="Account for {{ current_user.display_name }}, {{ current_user.role.value }}"
+    title="Account"
+  >
+    <span class="avatar avatar-sm bg-primary-lt text-primary-lt-fg" aria-hidden="true">{{ current_user.display_name[:1]|upper }}</span>
+  </button>
+  <div
+    id="recipe-shell-account-menu"
+    class="card recipe-shell-account-menu"
+    role="menu"
+    aria-label="Account"
+    popover="auto"
+  >
+    <div class="recipe-shell-account-heading">
+      <strong>{{ current_user.display_name }}</strong>
+      <span class="badge bg-primary-lt text-primary-lt-fg">{{ current_user.role.value }}</span>
+    </div>
+    {% if current_user.role.value == "admin" %}
+      <div class="recipe-shell-account-links">
+        <a class="recipe-shell-account-link" href="/admin/users" role="menuitem"{% if current_path.startswith("/admin/users") %} aria-current="page"{% endif %}>Users</a>
+        <a class="recipe-shell-account-link" href="/admin/integrations" role="menuitem"{% if current_path.startswith("/admin/integrations") %} aria-current="page"{% endif %}>Integrations</a>
+        <a class="recipe-shell-account-link" href="/admin/food-reviews" role="menuitem"{% if current_path.startswith("/admin/food-reviews") %} aria-current="page"{% endif %}>Food reviews</a>
+      </div>
+    {% endif %}
+    <form class="recipe-shell-logout-form" method="post" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="btn btn-outline-secondary w-100 recipe-shell-logout" role="menuitem">
+        {{ tabler_icon("logout") }}
+        <span>Log out</span>
+      </button>
+    </form>
+  </div>
+</div>
+{%- endmacro %}

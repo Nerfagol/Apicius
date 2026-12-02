@@ -1,0 +1,93 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+
+{% macro recipe_organization_dialog(family, recipe_planning_labels, csrf_token) -%}
+<dialog
+  class="recipe-history-dialog recipe-organization-dialog-tabler"
+  id="recipe-organization-dialog"
+  data-recipe-organization-dialog
+  aria-labelledby="recipe-organization-dialog-title"
+>
+  <form method="post" action="/recipes/{{ family.id }}/organization" class="card recipe-history-dialog-card" data-recipe-organization-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="card-header">
+      <div>
+        <div class="text-secondary text-uppercase fw-semibold small mb-1">Organise recipe</div>
+        <h2 class="card-title" id="recipe-organization-dialog-title">Tags and planning</h2>
+        <p class="text-secondary mb-0" data-recipe-organization-name>{{ family.title }}</p>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-icon btn-outline-secondary" data-recipe-organization-close aria-label="Close recipe organiser">
+          {{ tabler_icon("x") }}
+        </button>
+      </div>
+    </div>
+    <div class="card-body recipe-organization-fields-tabler">
+      <div>
+        <label class="form-label" for="recipe-organization-tags">Tags</label>
+        <input
+          class="form-control"
+          id="recipe-organization-tags"
+          name="tags"
+          value="{{ family.tag_names|join(', ') }}"
+          autocomplete="off"
+          maxlength="270"
+          data-recipe-organization-tags
+        >
+        <div class="form-hint">Up to 8 tags, separated with commas or Enter.</div>
+      </div>
+      <fieldset class="recipe-planning-fieldset">
+        <legend class="form-label">Meal-planning labels</legend>
+        <div class="recipe-planning-options-tabler">
+          {% for label in recipe_planning_labels %}
+            <label class="form-check recipe-planning-option-tabler">
+              <input class="form-check-input" type="checkbox" name="planning_labels" value="{{ label }}"{% if label in family.planning_label_names %} checked{% endif %}>
+              <span class="form-check-label">{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <p class="small mb-0 recipe-organization-status-tabler" data-recipe-organization-status role="status" aria-live="polite"></p>
+    </div>
+    <div class="card-footer recipe-history-dialog-actions">
+      <button type="button" class="btn btn-outline-secondary" data-recipe-organization-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-recipe-organization-submit>Save organisation</button>
+    </div>
+  </form>
+</dialog>
+{%- endmacro %}
+
+{% macro recipe_catalogue_organization_dialog(recipe_planning_labels, csrf_token) -%}
+<dialog class="recipe-catalogue-dialog recipe-organization-dialog-tabler" id="recipe-organization-dialog" data-recipe-organization-dialog aria-labelledby="recipe-organization-dialog-title">
+  <form method="post" action="" class="card recipe-catalogue-dialog-card" data-recipe-organization-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="card-header">
+      <div>
+        <div class="text-secondary text-uppercase fw-semibold small mb-1">Organise recipe</div>
+        <h2 class="card-title" id="recipe-organization-dialog-title">Tags and planning</h2>
+        <p class="text-secondary mb-0" data-recipe-organization-name></p>
+      </div>
+      <div class="card-actions"><button type="button" class="btn btn-icon btn-outline-secondary" data-recipe-organization-close aria-label="Close recipe organiser">{{ tabler_icon("x") }}</button></div>
+    </div>
+    <div class="card-body recipe-organization-fields-tabler">
+      <div>
+        <label class="form-label" for="recipe-organization-tags">Tags</label>
+        <input class="form-control" id="recipe-organization-tags" name="tags" value="" autocomplete="off" maxlength="270" data-recipe-organization-tags>
+        <div class="form-hint">Up to 8 tags, separated with commas or Enter.</div>
+      </div>
+      <fieldset class="recipe-planning-fieldset">
+        <legend class="form-label">Meal-planning labels</legend>
+        <div class="recipe-planning-options-tabler">
+          {% for label in recipe_planning_labels %}
+            <label class="form-check recipe-planning-option-tabler"><input class="form-check-input" type="checkbox" name="planning_labels" value="{{ label }}"><span class="form-check-label">{{ label }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <p class="small mb-0 recipe-organization-status-tabler" data-recipe-organization-status role="status" aria-live="polite"></p>
+    </div>
+    <div class="card-footer recipe-catalogue-dialog-actions">
+      <button type="button" class="btn btn-outline-secondary" data-recipe-organization-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-recipe-organization-submit>Save organisation</button>
+    </div>
+  </form>
+</dialog>
+{%- endmacro %}

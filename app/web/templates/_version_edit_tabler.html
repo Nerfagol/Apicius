@@ -1,0 +1,180 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+{% from "components/recipes/_metrics_tabler.html" import recipe_nutrition_overview %}
+{% from "components/recipes/_totals_dialog_tabler.html" import recipe_totals_dialog %}
+
+{% set editor_id = "new" if editor_is_new else version.id|string %}
+{% set editor_title = draft_form.title if draft_form is not none else ("" if editor_is_new else version.title) %}
+{% set editor_category = draft_form.category if draft_form is not none else (default_recipe_category if editor_is_new else version.family.category) %}
+{% set editor_weight = draft_form.final_weight_g if draft_form else version.final_weight_g %}
+{% set editor_instructions = draft_form.cooking_instructions if draft_form else version.comment or "" %}
+{% set back_url = "/recipes" if editor_is_new else "/recipes/" ~ version.recipe_family_id %}
+{% set back_label = "Back to recipes" if editor_is_new else "Back to recipe history" %}
+{% set form_action = "/recipes" if editor_is_new else "/versions/" ~ version.id ~ "/save" %}
+
+<div class="recipe-editor-page" data-recipe-editor-page data-editor-mode="{{ 'create' if editor_is_new else 'edit' }}">
+  <header class="recipe-editor-focus-header" data-version-header>
+    <a href="{{ back_url }}" class="btn btn-icon btn-ghost-secondary" aria-label="{{ back_label }}" data-draft-leave>{{ tabler_icon("arrow-left") }}</a>
+    <div class="recipe-editor-focus-title">
+      <strong>{{ "New Recipe" if editor_is_new else "Recipe Editor" }}</strong>
+      {% if not editor_is_new %}<span>v{{ version.version_number }} · {{ version.status.value|capitalize }}</span>{% endif %}
+    </div>
+    <div class="dropdown recipe-editor-context-dropdown">
+      <button type="button" class="btn btn-icon btn-ghost-secondary recipe-editor-context-trigger" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Editor actions" aria-haspopup="menu" aria-controls="recipe-editor-actions-{{ editor_id }}">{{ tabler_icon("dots-vertical") }}</button>
+      <div id="recipe-editor-actions-{{ editor_id }}" class="dropdown-menu dropdown-menu-end recipe-editor-context-menu" role="menu" aria-label="Editor actions">
+        <div class="recipe-editor-context-summary">
+          <div class="recipe-editor-context-meta">
+            <span>Last saved</span>
+            <strong>{{ version.updated_at|human_datetime(app_timezone) if not editor_is_new else "Never" }}</strong>
+          </div>
+          <span class="recipe-editor-save-status" data-editor-save-status data-state="clean">{{ "Not saved yet" if editor_is_new else "No unsaved changes" }}</span>
+        </div>
+        <div class="dropdown-divider" role="separator"></div>
+        {% if not editor_is_new %}
+          {% if is_confirmed %}<a class="dropdown-item recipe-editor-context-action" href="/versions/{{ version.id }}" data-draft-leave role="menuitem">{{ tabler_icon("eye") }} <span>View saved version</span></a>{% endif %}
+          <a class="dropdown-item recipe-editor-context-action" href="{{ back_url }}" data-draft-leave role="menuitem">{{ tabler_icon("arrow-left") }} <span>Back to recipe history</span></a>
+        {% else %}
+          <a class="dropdown-item recipe-editor-context-action is-destructive" href="/recipes" data-draft-leave role="menuitem">{{ tabler_icon("trash") }} <span>Discard new recipe</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <div class="container-xl recipe-editor-desktop-heading">
+    <a href="{{ back_url }}" class="recipe-editor-back-link" data-draft-leave>{{ tabler_icon("arrow-left") }} {{ back_label }}</a>
+    <div>
+      <h1>{{ "New Recipe" if editor_is_new else "Edit " ~ version.title }}</h1>
+      <p>{{ "Add ingredients and the cooked weight to calculate nutrition." if editor_is_new else "Version " ~ version.version_number ~ " · " ~ version.status.value|capitalize }}</p>
+    </div>
+  </div>
+
+  {% if not editor_is_new %}{% include "components/recipes/_sync_notices_tabler.html" %}{% endif %}
+
+  <form method="post" action="{{ form_action }}" class="version-edit-form" id="draft-form-{{ editor_id }}" data-draft-form novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="container-xl recipe-editor-form-shell">
+      <div class="alert alert-danger form-error-summary" data-form-error-summary role="alert" tabindex="-1" {% if not draft_form or not draft_form.error_items %}hidden{% endif %}>
+        <h2 class="h4">Check the highlighted fields</h2>
+        <ul class="mb-0" data-form-error-list>
+          {% if draft_form %}{% for target, message in draft_form.error_items %}<li><a href="#{{ target }}">{{ message }}</a></li>{% endfor %}{% endif %}
+        </ul>
+      </div>
+      <p class="visually-hidden" data-draft-change-status aria-live="polite"></p>
+      {% if draft_errors.get("draft") or draft_errors.get("recipe") %}<div class="alert alert-danger" id="draft-error">{{ draft_errors.get("draft") or draft_errors.get("recipe") }}</div>{% endif %}
+
+      <main class="recipe-editor-main" aria-label="Recipe fields">
+        <section class="recipe-editor-section recipe-details-section" aria-labelledby="recipe-details-heading">
+          <div class="recipe-editor-section-heading recipe-details-heading">
+            <h2 id="recipe-details-heading">Recipe Details</h2>
+            <button type="button" class="btn btn-ghost-primary recipe-editor-image-trigger" id="recipe-editor-image-trigger" data-editor-cover-open disabled>{{ tabler_icon("photo") }} <span>Add image</span></button>
+          </div>
+          {% include "_recipe_editor_image.html" %}
+          <div class="recipe-details-grid">
+            <label class="recipe-editor-field" for="recipe-title-input">
+              <span>Recipe name</span>
+              <input id="recipe-title-input" class="form-control{% if draft_errors.get('title') %} is-invalid{% endif %}" type="text" name="title" value="{{ editor_title }}" maxlength="200" autocomplete="off" required{% if draft_errors.get('title') %} aria-invalid="true" aria-describedby="recipe-title-error"{% endif %}>
+              {% if draft_errors.get("title") %}<span class="invalid-feedback d-block" id="recipe-title-error">{{ draft_errors.get("title") }}</span>{% endif %}
+            </label>
+            <label class="recipe-editor-field" for="recipe-category-input">
+              <span>Category</span>
+              <select id="recipe-category-input" class="form-select{% if draft_errors.get('category') %} is-invalid{% endif %}" name="category" required{% if draft_errors.get('category') %} aria-invalid="true" aria-describedby="recipe-category-error"{% endif %}>
+                {% for option in recipe_categories %}<option value="{{ option }}"{% if option == editor_category %} selected{% endif %}>{{ option }}</option>{% endfor %}
+              </select>
+              {% if draft_errors.get("category") %}<span class="invalid-feedback d-block" id="recipe-category-error">{{ draft_errors.get("category") }}</span>{% endif %}
+            </label>
+          </div>
+
+          {% if editor_is_new %}
+            <details class="recipe-editor-organization">
+              <summary><span>Planning</span> <span class="text-secondary">· optional</span></summary>
+              <div class="recipe-editor-organization-fields">
+                <fieldset id="recipe-planning-labels"><legend>Planning</legend><div class="recipe-planning-options">{% for label in recipe_planning_labels %}<label><input type="checkbox" name="planning_labels" value="{{ label }}"{% if label in draft_form.planning_labels %} checked{% endif %}> <span>{{ label }}</span></label>{% endfor %}</div></fieldset>
+              </div>
+            </details>
+          {% endif %}
+        </section>
+
+        {% set ingredient_editor_foods = all_foods %}
+        {% set ingredient_editor_rows = draft_form.ingredients if draft_form else version.ingredients %}
+        {% set ingredient_editor_active_food_map = all_foods_map %}
+        {% set ingredient_editor_referenced_food_map = foods %}
+        {% set ingredient_editor_instance_id = "recipe-editor-" ~ editor_id %}
+        {% set ingredient_editor_errors = draft_errors %}
+        {% include "_ingredient_editor_tabler.html" %}
+
+        <section class="recipe-editor-section recipe-yield-section" aria-labelledby="final-yield-heading">
+          <div class="recipe-editor-section-heading"><h2 id="final-yield-heading">Cooked recipe weight</h2></div>
+          <label class="recipe-final-weight-control" for="final-weight-g">
+            <span class="visually-hidden">Cooked recipe weight in grams</span>
+            <span class="input-group input-group-flat">
+              <input id="final-weight-g" class="form-control{% if draft_errors.get('final_weight_g') %} is-invalid{% endif %}" name="final_weight_g" value="{{ editor_weight }}" inputmode="decimal" type="number" min="0.1" step="0.1" required{% if draft_errors.get('final_weight_g') %} aria-invalid="true" aria-describedby="final-weight-g-error"{% endif %}>
+              <span class="input-group-text">g</span>
+            </span>
+            {% if draft_errors.get("final_weight_g") %}<span class="invalid-feedback d-block" id="final-weight-g-error">{{ draft_errors.get("final_weight_g") }}</span>{% endif %}
+          </label>
+          <p class="recipe-cooked-weight-help">Weigh the finished dish without the container. This determines nutrition per 100 g.</p>
+        </section>
+
+        <section class="recipe-editor-section recipe-instructions-card" aria-labelledby="instructions-heading">
+          <div class="recipe-editor-section-heading"><h2 id="instructions-heading">Instructions</h2></div>
+          <p class="recipe-instructions-helper" id="instructions-help-{{ editor_id }}">Write the steps in the order you cook them.</p>
+          <div class="rich-instructions" data-rich-instructions>
+            <div class="rich-instructions-composer" data-rich-instructions-composer>
+              <div class="rich-instructions-toolbar" data-rich-instructions-toolbar hidden>
+                <div class="btn-group" aria-label="Instruction formatting">
+                  <button type="button" class="btn btn-ghost-secondary rich-toolbar-button" data-format-command="bold" aria-label="Bold" aria-pressed="false">{{ tabler_icon("bold") }}</button>
+                  <button type="button" class="btn btn-ghost-secondary rich-toolbar-button" data-format-command="italic" aria-label="Italic" aria-pressed="false">{{ tabler_icon("italic") }}</button>
+                  <button type="button" class="btn btn-ghost-secondary rich-toolbar-button" data-format-command="insertUnorderedList" aria-label="Bulleted list" aria-pressed="false">{{ tabler_icon("list") }}</button>
+                  <button type="button" class="btn btn-ghost-secondary rich-toolbar-button" data-format-command="insertOrderedList" aria-label="Numbered list" aria-pressed="false">{{ tabler_icon("list-numbers") }}</button>
+                  <button type="button" class="btn btn-ghost-secondary rich-toolbar-button" data-format-block="h2" aria-label="Heading 2" aria-pressed="false"><span class="rich-toolbar-heading-label" aria-hidden="true">H2</span></button>
+                  <button type="button" class="btn btn-ghost-secondary rich-toolbar-button" data-format-block="h3" aria-label="Heading 3" aria-pressed="false"><span class="rich-toolbar-heading-label" aria-hidden="true">H3</span></button>
+                </div>
+              </div>
+              <div class="rich-instructions-editor form-control" data-rich-instructions-editor role="textbox" aria-multiline="true" aria-label="Cooking instructions" aria-describedby="instructions-help-{{ editor_id }}" data-placeholder="Write the steps in the order you cook them." contenteditable="true" hidden></div>
+            </div>
+            <textarea id="cooking-instructions-{{ editor_id }}" class="form-control rich-instructions-source" name="cooking_instructions" rows="5" data-rich-instructions-source data-instructions-field aria-describedby="instructions-help-{{ editor_id }}" placeholder="Write the steps in the order you cook them.">{{ editor_instructions }}</textarea>
+            <p class="visually-hidden" data-rich-instructions-status aria-live="polite"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <section class="recipe-editor-ledger-dock" aria-label="Recipe nutrition and save actions">
+      <div class="container-xl recipe-editor-dock-inner">
+        <aside class="recipe-editor-aside">
+          {{ recipe_nutrition_overview(none if editor_is_new else version, live=True, totals_dialog_id=none if editor_is_new else "recipe-totals-" ~ version.id) }}
+          {% if not editor_is_new %}{{ recipe_totals_dialog(version, "recipe-totals-" ~ version.id) }}{% endif %}
+        </aside>
+        <div class="recipe-editor-actionbar" data-draft-actions>
+          <div class="recipe-editor-action-copy">
+            {% if editor_is_new %}<strong>Create recipe</strong><span>All ingredient amounts use grams.</span>
+            {% elif is_draft %}<strong>Working copy</strong><span>Save this draft before confirming it.</span>
+            {% else %}<strong>Version {{ version.version_number }}</strong><span>Choose a new version for meaningful changes.</span>{% endif %}
+          </div>
+          <div class="recipe-editor-action-buttons">
+            {% if editor_is_new %}
+              <button type="submit" name="save_action" value="create" class="btn btn-primary">{{ tabler_icon("check") }} Create Recipe</button>
+            {% elif is_draft %}
+              <button type="submit" name="save_action" value="save_draft" class="btn btn-primary">{{ tabler_icon("device-floppy") }} Save draft</button>
+            {% else %}
+              <button type="submit" name="save_action" value="save_new" class="btn btn-outline-primary">Create New Version</button>
+              <button type="button" class="btn btn-primary" data-confirm-draft aria-haspopup="dialog" aria-controls="confirm-draft-{{ version.id }}">Update Recipe</button>
+            {% endif %}
+          </div>
+          <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    {% include "_food_selector_tabler.html" %}
+
+    {% if not editor_is_new and is_confirmed %}
+      <dialog class="confirm-draft-dialog" id="confirm-draft-{{ version.id }}" data-confirm-draft-dialog aria-labelledby="confirm-draft-title-{{ version.id }}">
+        <div class="card confirm-draft-dialog-content">
+          <div class="card-header"><h2 class="card-title" id="confirm-draft-title-{{ version.id }}">Update Recipe?</h2></div>
+          <div class="card-body"><p>This corrects version {{ version.version_number }} in place and recalculates its nutrition. Existing Telegram and FatSecret copies may need synchronization.</p><dl class="confirmation-summary" data-confirmation-summary></dl></div>
+          <div class="card-footer d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-secondary" data-confirm-draft-cancel>Keep Editing</button><button type="submit" name="save_action" value="update_current" class="btn btn-primary" data-confirm-draft-submit>Update Recipe</button></div>
+        </div>
+      </dialog>
+    {% endif %}
+  </form>
+</div>

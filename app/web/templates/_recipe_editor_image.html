@@ -1,0 +1,39 @@
+{% set pending_cover = draft_form.cover_token if draft_form else '' %}
+{% set saved_cover_url = '/recipes/' ~ version.recipe_family_id ~ '/cover?v=' ~ version.family.cover_image_updated_at.isoformat() if not editor_is_new and version.family.cover_image_path and version.family.cover_image_updated_at else '' %}
+{% set pending_cover_url = '/api/recipes/cover/preview?token=' ~ pending_cover if pending_cover else '' %}
+<div class="recipe-editor-cover" data-editor-cover data-generation-available="{{ 'true' if recipe_image_available else 'false' }}" data-saved-cover-url="{{ saved_cover_url }}">
+  <input type="hidden" name="cover_token" value="{{ pending_cover }}" data-editor-cover-token>
+  <div class="recipe-editor-cover-selection" data-editor-cover-selection{% if not pending_cover and not saved_cover_url %} hidden{% endif %}>
+    <img {% if pending_cover_url or saved_cover_url %}src="{{ pending_cover_url or saved_cover_url }}"{% endif %} alt="Selected recipe image" width="96" height="54" data-editor-cover-thumbnail{% if not pending_cover and not saved_cover_url %} hidden{% endif %}>
+    <div><p data-editor-cover-caption>{% if pending_cover %}Image ready · saved with recipe{% else %}Current recipe image{% endif %}</p>
+      <button type="button" class="btn btn-link p-0" data-editor-cover-undo{% if not pending_cover %} hidden{% endif %}>Undo selection</button>
+    </div>
+  </div>
+  {% if draft_errors.get('cover') %}<p class="text-danger" role="alert">{{ draft_errors.get('cover') }}</p>{% endif %}
+  <noscript><p class="form-hint">Enable JavaScript to upload or generate an image while editing.</p></noscript>
+  <dialog class="recipe-editor-image-dialog" data-editor-cover-dialog aria-labelledby="recipe-editor-image-heading" aria-describedby="recipe-editor-image-help">
+    <header class="recipe-editor-image-heading">
+      <h3 id="recipe-editor-image-heading">Recipe image</h3>
+      <button type="button" class="btn btn-icon btn-ghost-secondary" data-editor-cover-close aria-label="Close recipe image">{{ tabler_icon('x') }}</button>
+    </header>
+    <p id="recipe-editor-image-help" class="form-hint">Choose a photo or generate one. It will be saved with your recipe.</p>
+    {% if not editor_is_new %}<p class="form-hint">This image is shared across this recipe’s versions.</p>{% endif %}
+    <div class="recipe-editor-image-preview">
+      <img alt="Recipe image preview" width="1200" height="675" data-editor-cover-preview hidden>
+      <span data-editor-cover-placeholder>{{ tabler_icon('photo') }} No image selected</span>
+    </div>
+    <div class="recipe-editor-image-options">
+      <button type="button" class="btn btn-outline-primary" data-editor-cover-upload>{{ tabler_icon('upload') }} Upload image</button>
+      <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload recipe image" data-editor-cover-file hidden>
+      <button type="button" class="btn btn-outline-primary" data-editor-cover-generate disabled>{{ tabler_icon('sparkles') }} Generate with Gemini</button>
+    </div>
+    <p class="form-hint">JPEG, PNG or WebP · up to 10 MB</p>
+    <p class="form-hint" data-editor-cover-hint>Enter a recipe name to generate an image.</p>
+    <p class="recipe-editor-image-status" role="status" aria-live="polite"><span class="spinner-border spinner-border-sm" aria-hidden="true" data-editor-cover-spinner hidden></span><span data-editor-cover-status></span></p>
+    <p class="text-danger" role="alert" data-editor-cover-error hidden></p>
+    <footer class="recipe-editor-image-actions">
+      <button type="button" class="btn btn-outline-secondary" data-editor-cover-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-editor-cover-use disabled>Use image</button>
+    </footer>
+  </dialog>
+</div>

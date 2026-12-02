@@ -1,0 +1,59 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+
+{% macro recipe_image_dialog(csrf_token, gemini_available) -%}
+<dialog
+  class="recipe-catalogue-dialog recipe-image-dialog"
+  id="recipe-image-dialog"
+  data-recipe-image-dialog
+  aria-labelledby="recipe-image-dialog-title"
+>
+  <div class="card recipe-catalogue-dialog-card recipe-image-dialog-card">
+    <div class="card-header">
+      <div>
+        <div class="text-secondary text-uppercase fw-semibold small mb-1">Recipe cover</div>
+        <h2 class="card-title" id="recipe-image-dialog-title">Manage image</h2>
+        <p class="text-secondary mb-0" data-recipe-image-name></p>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-icon btn-outline-secondary" data-recipe-image-close aria-label="Close image manager">{{ tabler_icon("x") }}</button>
+      </div>
+    </div>
+    <div class="card-body recipe-image-dialog-body">
+      <div class="recipe-image-dialog-preview" data-recipe-image-current>
+        <img data-recipe-image-preview alt="" width="1200" height="675" hidden>
+        <div class="recipe-image-dialog-placeholder" data-recipe-image-placeholder>
+          {{ tabler_icon("photo") }}
+          <span>No image yet</span>
+        </div>
+        <span class="badge bg-secondary-lt text-secondary-lt-fg recipe-image-source" data-recipe-image-source hidden></span>
+      </div>
+
+      <div class="recipe-image-dialog-options">
+        <form method="post" action="" enctype="multipart/form-data" data-recipe-image-upload-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label class="form-label" for="recipe-cover-upload">Upload an image</label>
+          <input class="form-control" id="recipe-cover-upload" type="file" name="cover_image" accept="image/jpeg,image/png,image/webp" required data-recipe-image-file>
+          <p class="form-hint">JPEG, PNG or WebP, up to 10 MB. The image is cropped safely for the catalogue.</p>
+          <button type="submit" class="btn btn-primary w-100" data-recipe-image-upload-submit>
+            {{ tabler_icon("upload") }} <span data-recipe-image-upload-label>Upload image</span>
+          </button>
+        </form>
+
+        <div class="recipe-image-choice-divider" aria-hidden="true"><span>or</span></div>
+
+        <form method="post" action="" data-recipe-image-generate-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-outline-primary w-100" data-recipe-image-generate-submit{% if not gemini_available %} disabled aria-disabled="true"{% endif %}>
+            {{ tabler_icon("sparkles") }} <span data-recipe-image-generate-label>Generate with Gemini</span>
+          </button>
+          <p class="form-hint mb-0" data-recipe-image-gemini-hint>{% if gemini_available %}Gemini saves the generated image immediately. You can rerun it at any time.{% else %}Configure Gemini to generate recipe images.{% endif %}</p>
+        </form>
+      </div>
+    </div>
+    <div class="card-footer recipe-catalogue-dialog-actions">
+      <p class="recipe-image-dialog-status" data-recipe-image-status role="status" aria-live="polite"></p>
+      <button type="button" class="btn btn-outline-secondary" data-recipe-image-close>Close</button>
+    </div>
+  </div>
+</dialog>
+{%- endmacro %}

@@ -1,0 +1,141 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+
+{% set selector_id = ingredient_editor_instance_id ~ "-food-selector" %}
+{% set selector_title_id = selector_id ~ "-title" %}
+{% set selector_results_id = selector_id ~ "-results" %}
+{% set recent_ids = ingredient_editor_recent_food_ids if ingredient_editor_recent_food_ids is defined else [] %}
+
+<aside class="offcanvas offcanvas-end food-selector-drawer" tabindex="-1" id="{{ selector_id }}" data-food-selector-offcanvas aria-labelledby="{{ selector_title_id }}">
+  <div class="offcanvas-header food-selector-header">
+    <button type="button" class="btn btn-icon btn-ghost-secondary food-selector-mobile-close" data-bs-dismiss="offcanvas" aria-label="Close food selector">{{ tabler_icon("x") }}</button>
+    <div><h2 class="offcanvas-title" id="{{ selector_title_id }}">Choose Product</h2><p class="small text-secondary mb-0">Local foods and reviewed imports</p></div>
+    <button type="button" class="btn-close food-selector-desktop-close" data-bs-dismiss="offcanvas" aria-label="Close food selector"></button>
+  </div>
+  <div class="offcanvas-body food-selector-body">
+    <div class="input-icon food-selector-search" data-food-combobox>
+      <span class="input-icon-addon">{{ tabler_icon("search") }}</span>
+      <input type="search" class="form-control" data-food-search placeholder="Search ingredients or products…" aria-label="Search local foods" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ selector_results_id }}" autocomplete="off">
+    </div>
+    <select hidden aria-hidden="true" tabindex="-1" data-food-catalog>
+      <option value="">Choose food</option>
+      {% for group in ingredient_editor_foods|groupby("category") %}
+        <optgroup label="{{ group.grouper or 'Other' }}">
+        {% for food in group.list %}
+          <option
+            value="{{ food.id }}"
+            data-food-name="{{ food.canonical_name }}"
+            data-food-emoji="{{ food.emoji }}"
+            data-food-category="{{ food.category or 'Other' }}"
+            data-food-recent="{{ 'true' if food.id in recent_ids else 'false' }}"
+            data-food-aliases="{{ food.aliases|map(attribute='alias')|list|tojson|forceescape }}"
+            data-kcal-per-100g="{{ "%.1f"|format(food.kcal_per_100g) }}"
+            data-protein-per-100g="{{ "%.1f"|format(food.protein_per_100g) }}"
+            data-carbs-per-100g="{{ "%.1f"|format(food.carbs_per_100g) }}"
+            data-fat-per-100g="{{ "%.1f"|format(food.fat_per_100g) }}"
+            data-fiber-per-100g="{{ "%.1f"|format(food.fiber_per_100g or 0) }}"
+          >{{ food.emoji }} {{ food.canonical_name }}</option>
+        {% endfor %}
+        </optgroup>
+      {% endfor %}
+    </select>
+    <div class="food-selector-results-shell">
+      <p class="food-selector-results-label" data-food-results-label>{{ "Recent Ingredients" if recent_ids else "Your foods" }}</p>
+      <div class="list-group list-group-flush food-selector-results" id="{{ selector_results_id }}" data-food-results role="listbox"></div>
+      <p class="small text-secondary food-selector-status" data-food-selector-status aria-live="polite"></p>
+      <div class="list-group list-group-flush food-selector-external-results" data-external-food-suggestions></div>
+    </div>
+    <div class="food-selector-actions">
+      <button type="button" class="btn btn-outline-primary w-100" data-external-food-search disabled>{{ tabler_icon("search") }} Search FatSecret</button>
+      <button type="button" class="btn btn-ghost-primary w-100" data-quick-food-open>{{ tabler_icon("plus") }} Add New Product</button>
+    </div>
+  </div>
+</aside>
+
+{% set quick_dialog_title_id = ingredient_editor_instance_id ~ "-quick-food-title" %}
+{% set quick_manual_tab_id = ingredient_editor_instance_id ~ "-quick-food-tab-manual" %}
+{% set quick_scan_tab_id = ingredient_editor_instance_id ~ "-quick-food-tab-scan" %}
+{% set quick_manual_panel_id = ingredient_editor_instance_id ~ "-quick-food-panel-manual" %}
+{% set quick_scan_panel_id = ingredient_editor_instance_id ~ "-quick-food-panel-scan" %}
+<dialog class="quick-food-dialog" data-quick-food-dialog aria-labelledby="{{ quick_dialog_title_id }}">
+  <div class="quick-food-shell" data-quick-food-form>
+    <header class="quick-food-header">
+      <div><h2 id="{{ quick_dialog_title_id }}">Add New Product</h2><p>Create a local food and use it in this ingredient.</p></div>
+      <button type="button" class="btn btn-icon btn-ghost-secondary" data-quick-food-close aria-label="Close product editor">{{ tabler_icon("x") }}</button>
+    </header>
+    <div class="quick-food-tabs" role="tablist" aria-label="Product creation method">
+      <button id="{{ quick_manual_tab_id }}" type="button" class="quick-food-tab is-active" role="tab" aria-selected="true" aria-controls="{{ quick_manual_panel_id }}" tabindex="0" data-quick-food-tab="manual">Manual</button>
+      <button id="{{ quick_scan_tab_id }}" type="button" class="quick-food-tab" role="tab" aria-selected="false" aria-controls="{{ quick_scan_panel_id }}" tabindex="-1" data-quick-food-tab="scan">Scan label</button>
+    </div>
+    <div class="quick-food-content">
+      <section id="{{ quick_manual_panel_id }}" role="tabpanel" aria-labelledby="{{ quick_manual_tab_id }}" data-quick-food-panel="manual">
+        <p class="text-secondary small">Enter nutrition exactly as shown per 100 g.</p>
+      </section>
+      <section id="{{ quick_scan_panel_id }}" role="tabpanel" aria-labelledby="{{ quick_scan_tab_id }}" data-quick-food-panel="scan" hidden>
+        <div class="quick-food-image-sources">
+          <label class="quick-food-upload" for="quick-food-camera-{{ editor_id }}">
+            {{ tabler_icon("camera") }}
+            <strong>Take photo</strong>
+            <input id="quick-food-camera-{{ editor_id }}" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-quick-food-camera>
+          </label>
+          <label class="quick-food-upload" for="quick-food-photo-{{ editor_id }}">
+            {{ tabler_icon("upload") }}
+            <strong>Upload image</strong>
+            <input id="quick-food-photo-{{ editor_id }}" type="file" accept="image/jpeg,image/png,image/webp" data-quick-food-photo>
+          </label>
+        </div>
+        <p class="small text-secondary mt-2 mb-1">JPEG, PNG, or WebP · up to 10 MB and 40 MP</p>
+        <p class="small text-secondary text-break" data-quick-food-selected-photo aria-live="polite"></p>
+        <img class="quick-food-photo-preview" alt="Selected nutrition label" data-quick-food-photo-preview hidden>
+        <button type="button" class="btn btn-outline-primary w-100" data-quick-food-extract>{{ tabler_icon("scan") }} Read Nutrition Label</button>
+        <div class="quick-food-processing" data-quick-food-processing role="status" hidden>
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          <span>Reading nutrition label… This may take a few moments.</span>
+        </div>
+        {% if not label_scan_available %}<p class="small text-secondary mt-2 mb-0">Label scanning needs a staging-only Gemini key. Manual entry remains available.</p>{% endif %}
+        <div class="quick-food-review-note" data-quick-food-review hidden>
+          <strong>Review the extracted values</strong>
+          <span data-quick-food-confidence></span>
+          <ul data-quick-food-warnings></ul>
+        </div>
+      </section>
+
+      <div class="quick-food-fields" data-quick-food-fields>
+        <label class="recipe-editor-field quick-food-name"><span>Product name</span><input class="form-control" type="text" maxlength="200" autocomplete="off" data-quick-food-field="name" required></label>
+        <div class="quick-food-nutrient-grid">
+          {% for field, label, unit in [("kcal_per_100g", "Calories", "kcal"), ("protein_per_100g", "Protein", "g"), ("fat_per_100g", "Fat", "g"), ("carbs_per_100g", "Carbs", "g"), ("fiber_per_100g", "Fibre", "g")] %}
+            <label class="recipe-editor-field"><span>{{ label }}{% if field == "fiber_per_100g" %} <small>optional</small>{% endif %}</span><span class="input-group input-group-flat"><input class="form-control" type="number" min="0" step="0.1" inputmode="decimal" data-quick-food-field="{{ field }}"{% if field != "fiber_per_100g" %} required{% endif %}><span class="input-group-text">{{ unit }}</span></span></label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="alert alert-danger" data-quick-food-error role="alert" tabindex="-1" hidden></div>
+      <p class="visually-hidden" data-quick-food-status aria-live="polite"></p>
+    </div>
+    <footer class="quick-food-footer">
+      <button type="button" class="btn btn-outline-secondary" data-quick-food-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-quick-food-submit>Create and use</button>
+    </footer>
+  </div>
+</dialog>
+
+{% set external_dialog_title_id = ingredient_editor_instance_id ~ "-fatsecret-food-dialog-title" %}
+<dialog class="fatsecret-food-dialog" data-fatsecret-food-dialog aria-labelledby="{{ external_dialog_title_id }}">
+  <div class="card fatsecret-food-dialog-shell">
+    <div class="card-header fatsecret-food-dialog-header">
+      <div>
+        <h2 class="card-title" id="{{ external_dialog_title_id }}">Choose from FatSecret</h2>
+        <p class="small text-secondary mb-0" data-fatsecret-dialog-query></p>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-icon btn-outline-secondary" data-fatsecret-dialog-close aria-label="Close FatSecret search">{{ tabler_icon("x") }}</button>
+      </div>
+    </div>
+    <div class="card-body fatsecret-food-dialog-body">
+      <div class="alert alert-info fatsecret-dialog-source-note" role="note"><span class="badge bg-azure-lt text-azure-lt-fg me-2" aria-hidden="true">FS</span><span><strong data-fatsecret-dialog-region>US</strong> dataset · saved only with the recipe</span></div>
+      <p class="small text-secondary fatsecret-dialog-status" data-fatsecret-dialog-status aria-live="polite"></p>
+      <div class="list-group fatsecret-candidate-list" data-fatsecret-candidate-list></div>
+    </div>
+    <div class="card-footer text-end fatsecret-food-dialog-actions">
+      <button type="button" class="btn btn-outline-secondary" data-fatsecret-dialog-close>Cancel</button>
+    </div>
+  </div>
+</dialog>

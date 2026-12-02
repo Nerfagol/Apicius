@@ -1,0 +1,22 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+
+{% macro recipe_organization_chips(family, live=False, aria_labels=False) -%}
+  {% if family.tag_names or family.planning_label_names or live %}
+    <div class="d-flex flex-wrap gap-1 mt-2 recipe-organization-chips"{% if live %} data-recipe-organization-display{% endif %}>
+      {% for label in family.planning_label_names %}<span class="badge bg-azure-lt text-azure-lt-fg"{% if aria_labels %} aria-label="Planning label: {{ label }}"{% endif %}>{{ label }}</span>{% endfor %}
+      {% for tag in family.tag_names %}<span class="badge bg-secondary-lt text-secondary-lt-fg"{% if aria_labels %} aria-label="Tag: {{ tag }}"{% endif %}>{{ tag }}</span>{% endfor %}
+    </div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro recipe_organization_trigger(family, menu_item=False) -%}
+  {% if menu_item %}
+    <button type="button" class="dropdown-item recipe-organize-trigger" data-recipe-organization-trigger data-organization-action="/recipes/{{ family.id }}/organization" data-recipe-title="{{ family.title }}" data-recipe-tags='{{ family.tag_names|tojson }}' data-planning-labels='{{ family.planning_label_names|tojson }}' aria-label="Organise {{ family.title }}" title="Organise recipe" aria-haspopup="dialog" aria-controls="recipe-organization-dialog" role="menuitem">
+      {{ tabler_icon("tags") }} <span>Organise</span>
+    </button>
+  {% else %}
+    <button type="button" class="btn btn-outline-secondary recipe-organize-trigger" data-recipe-organization-trigger data-organization-action="/recipes/{{ family.id }}/organization" data-recipe-title="{{ family.title }}" data-recipe-tags='{{ family.tag_names|tojson }}' data-planning-labels='{{ family.planning_label_names|tojson }}' aria-label="Organise {{ family.title }}" title="Organise recipe" aria-haspopup="dialog" aria-controls="recipe-organization-dialog">
+      {{ tabler_icon("tags") }} <span>Organise</span>
+    </button>
+  {% endif %}
+{%- endmacro %}

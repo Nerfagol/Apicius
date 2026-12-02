@@ -1,0 +1,1 @@
+"""FatSecret integration helpers."""

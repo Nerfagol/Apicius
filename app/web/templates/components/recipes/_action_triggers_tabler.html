@@ -1,0 +1,196 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+
+{% macro version_delete_trigger(family, version) -%}
+<button
+  type="button"
+  class="btn btn-icon btn-outline-danger recipe-version-delete-trigger"
+  data-version-delete-trigger
+  data-delete-action="/recipes/{{ family.id }}/versions/{{ version.id }}/delete"
+  data-version-number="{{ version.version_number }}"
+  aria-label="Delete version {{ version.version_number }}"
+  title="Delete version {{ version.version_number }}"
+  aria-haspopup="dialog"
+  aria-controls="version-delete-dialog"
+>
+  {{ tabler_icon("trash") }}
+</button>
+{%- endmacro %}
+
+{% macro category_trigger(family, menu_item=False) -%}
+{% from "components/recipes/_category_tabler.html" import recipe_category_icon %}
+{% if menu_item %}
+<button
+  type="button"
+  class="dropdown-item recipe-category-trigger"
+  data-recipe-category-trigger
+  data-category-action="/recipes/{{ family.id }}/category"
+  data-current-category="{{ family.category }}"
+  data-recipe-title="{{ family.title }}"
+  aria-label="Change category for {{ family.title }}; current category {{ family.category }}"
+  aria-haspopup="dialog"
+  aria-controls="recipe-category-dialog"
+  role="menuitem"
+>
+  {{ recipe_category_icon(family.category) }} <span>Change category</span>
+</button>
+{% else %}
+<button
+  type="button"
+  class="btn btn-outline-secondary recipe-category-trigger"
+  data-recipe-category-trigger
+  data-category-action="/recipes/{{ family.id }}/category"
+  data-current-category="{{ family.category }}"
+  data-recipe-title="{{ family.title }}"
+  aria-label="Change category for {{ family.title }}; current category {{ family.category }}"
+  aria-haspopup="dialog"
+  aria-controls="recipe-category-dialog"
+>
+  {{ recipe_category_icon(family.category) }} <span data-category-display>{{ family.category }}</span>
+</button>
+{% endif %}
+{%- endmacro %}
+
+{% macro archive_trigger(family, menu_item=False) -%}
+{% if menu_item %}
+<button
+  type="button"
+  class="dropdown-item recipe-archive-trigger"
+  data-recipe-archive-trigger
+  data-archive-action="/recipes/{{ family.id }}/archive"
+  data-recipe-title="{{ family.title }}"
+  aria-label="Archive {{ family.title }}"
+  title="Archive recipe"
+  aria-haspopup="dialog"
+  aria-controls="recipe-archive-dialog"
+  role="menuitem"
+>
+  {{ tabler_icon("book-2") }} <span>Archive recipe</span>
+</button>
+{% else %}
+<button
+  type="button"
+  class="btn btn-icon btn-outline-secondary recipe-archive-trigger"
+  data-recipe-archive-trigger
+  data-archive-action="/recipes/{{ family.id }}/archive"
+  data-recipe-title="{{ family.title }}"
+  aria-label="Archive {{ family.title }}"
+  title="Archive recipe"
+  aria-haspopup="dialog"
+  aria-controls="recipe-archive-dialog"
+>
+  {{ tabler_icon("book-2") }}
+</button>
+{% endif %}
+{%- endmacro %}
+
+{% macro restore_form(family, csrf_token, menu_item=False) -%}
+{% if menu_item %}
+<form method="post" action="/recipes/{{ family.id }}/restore" class="recipe-inline-action recipe-family-menu-form" data-recipe-restore-form role="none">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" class="dropdown-item recipe-restore-trigger" aria-label="Restore {{ family.title }}" title="Restore recipe" role="menuitem">
+    {{ tabler_icon("replace") }} <span>Restore recipe</span>
+  </button>
+  <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+</form>
+{% else %}
+<form method="post" action="/recipes/{{ family.id }}/restore" class="recipe-inline-action" data-recipe-restore-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" class="btn btn-icon btn-outline-secondary recipe-restore-trigger" aria-label="Restore {{ family.title }}" title="Restore recipe">
+    {{ tabler_icon("replace") }}
+  </button>
+  <span class="visually-hidden" data-submit-status aria-live="polite"></span>
+</form>
+{% endif %}
+{%- endmacro %}
+
+{% macro family_delete_trigger(family, menu_item=False) -%}
+{% if menu_item %}
+<button
+  type="button"
+  class="dropdown-item text-danger recipe-delete-trigger"
+  data-recipe-delete-trigger
+  data-delete-action="/recipes/{{ family.id }}/delete"
+  data-recipe-title="{{ family.title }}"
+  aria-label="Delete {{ family.title }} and all versions"
+  title="Delete recipe"
+  aria-haspopup="dialog"
+  aria-controls="recipe-delete-dialog"
+  role="menuitem"
+>
+  {{ tabler_icon("trash") }} <span>Delete recipe</span>
+</button>
+{% else %}
+<button
+  type="button"
+  class="btn btn-icon btn-outline-danger recipe-delete-trigger"
+  data-recipe-delete-trigger
+  data-delete-action="/recipes/{{ family.id }}/delete"
+  data-recipe-title="{{ family.title }}"
+  aria-label="Delete {{ family.title }} and all versions"
+  title="Delete recipe"
+  aria-haspopup="dialog"
+  aria-controls="recipe-delete-dialog"
+>
+  {{ tabler_icon("trash") }}
+</button>
+{% endif %}
+{%- endmacro %}
+
+{% macro recipe_image_trigger(family, catalog_view, gemini_available) -%}
+<button
+  type="button"
+  class="dropdown-item recipe-image-trigger"
+  data-recipe-image-trigger
+  data-family-id="{{ family.id }}"
+  data-recipe-title="{{ family.title }}"
+  data-has-image="{{ 'true' if family.cover_image_path else 'false' }}"
+  data-cover-source="{{ family.cover_image_source or '' }}"
+  data-cover-url="{% if family.cover_image_path %}/recipes/{{ family.id }}/cover?v={{ family.cover_image_updated_at.isoformat() if family.cover_image_updated_at else family.updated_at.isoformat() }}{% endif %}"
+  data-upload-action="/recipes/{{ family.id }}/cover/upload?view={{ catalog_view }}"
+  data-generate-action="/recipes/{{ family.id }}/cover/generate?view={{ catalog_view }}"
+  data-gemini-available="{{ 'true' if gemini_available else 'false' }}"
+  aria-label="Manage image for {{ family.title }}"
+  aria-haspopup="dialog"
+  aria-controls="recipe-image-dialog"
+  role="menuitem"
+>
+  {{ tabler_icon("photo") }} <span>{{ "Change image" if family.cover_image_path else "Add image" }}</span>
+</button>
+{%- endmacro %}
+
+{% macro recipe_family_more_menu(family, latest, csrf_token, catalog_view, gemini_available) -%}
+{% from "components/recipes/_organization_tabler.html" import recipe_organization_trigger %}
+{% set menu_id = "recipe-family-actions-" ~ family.id %}
+<div class="dropdown recipe-family-more">
+  <button
+    type="button"
+    class="btn btn-outline-secondary recipe-family-more-trigger"
+    data-recipe-actions-toggle
+    data-bs-toggle="dropdown"
+    aria-label="More actions for {{ family.title }}"
+    aria-haspopup="menu"
+    aria-controls="{{ menu_id }}"
+    aria-expanded="false"
+  >
+    {{ tabler_icon("dots-vertical") }} <span>More</span>
+  </button>
+  <div
+    class="dropdown-menu dropdown-menu-end recipe-family-more-menu"
+    id="{{ menu_id }}"
+    data-recipe-actions-menu
+    role="menu"
+  >
+    {{ recipe_image_trigger(family, catalog_view, gemini_available) }}
+    {{ category_trigger(family, menu_item=True) }}
+    {{ recipe_organization_trigger(family, menu_item=True) }}
+    {% if latest %}
+      <button type="button" class="dropdown-item" data-recipe-copy-trigger data-copy-action="/recipes/{{ family.id }}/copy" data-recipe-title="{{ family.title }}" aria-haspopup="dialog" aria-controls="recipe-copy-dialog" role="menuitem">
+        {{ tabler_icon("clipboard-text") }} <span>Copy Recipe</span>
+      </button>
+    {% endif %}
+    {% if family.is_archived %}{{ restore_form(family, csrf_token, menu_item=True) }}{% else %}{{ archive_trigger(family, menu_item=True) }}{% endif %}
+    <div class="dropdown-divider" role="separator"></div>
+    {{ family_delete_trigger(family, menu_item=True) }}
+  </div>
+</div>
+{%- endmacro %}

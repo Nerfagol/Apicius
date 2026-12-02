@@ -1,0 +1,42 @@
+{% from "components/recipes/_navigation_tabler.html" import recipe_navigation %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover{% block viewport_interactive_widget %}{% endblock %}">
+  <title>{{ title or "Family KBJU" }}</title>
+  <link rel="icon" href="data:,">
+  {% if csrf_token %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
+  <link rel="stylesheet" href="/static/vendor/tabler/1.4.0/tabler.min.css">
+  <link rel="stylesheet" href="/static/recipe_shell_tabler.css?v=6ec4cf3f12c6">
+  {% block page_styles %}{% endblock %}
+  <script src="/static/vendor/tabler/1.4.0/tabler.min.js" defer></script>
+</head>
+<body class="recipe-shell{% block body_class %}{% endblock %}">
+  {% block surface_contract %}{% endblock %}
+  <a class="recipe-shell-skip-link" href="#main-content">Skip to main content</a>
+
+  {% if current_user %}
+    {% set current_path = request.url.path %}
+    <header class="navbar d-print-none recipe-shell-header" aria-label="Application header">
+      <div class="container-fluid recipe-shell-header-inner">
+        <a class="navbar-brand navbar-brand-autodark recipe-shell-brand" href="/" aria-label="Family KBJU home">
+          <span class="avatar bg-primary-lt text-primary-lt-fg" aria-hidden="true">KB</span>
+          <span class="recipe-shell-brand-copy">
+            <span class="d-block fw-semibold">Family KBJU</span>
+            <span class="d-block small text-secondary fw-normal">{{ current_user.role.value }}</span>
+          </span>
+        </a>
+
+        {{ recipe_navigation(current_path, current_user, csrf_token) }}
+      </div>
+    </header>
+  {% endif %}
+
+  <main class="page-wrapper recipe-shell-main" id="main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>

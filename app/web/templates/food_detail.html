@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-shell food-detail-page">
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Food profile</p>
+      <h1>{{ food.emoji or default_emoji }} {{ food.canonical_name }}</h1>
+      <p class="page-lede">Nutrition values are stored per 100 g and used in recipe calculations.{% if food.is_archived %} This food is archived and hidden from new recipes.{% endif %}</p>
+    </div>
+    <a class="button-link secondary page-back-action" href="/foods">Back to foods</a>
+  </section>
+
+  {% if error %}<div class="notice-banner error" role="alert">{{ error }}</div>{% endif %}
+  {% if notice %}<div class="notice-banner" role="status">{{ notice }}</div>{% endif %}
+
+  {% if predecessor or successor %}
+  <section class="panel" aria-labelledby="food-revision-heading">
+    <div>
+      <p class="eyebrow">Nutrition history</p>
+      <h2 id="food-revision-heading">Food revisions</h2>
+      <p class="muted">Nutrition corrections create a new food record so saved recipe versions keep their original values.</p>
+    </div>
+    <div class="form-actions">
+      {% if predecessor %}<a class="button-link secondary" href="/foods/{{ predecessor.id }}">Previous revision · {{ predecessor.canonical_name }}</a>{% endif %}
+      {% if successor %}<a class="button-link" href="/foods/{{ successor.id }}">Superseded by · {{ successor.canonical_name }}</a>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="panel food-usage-summary" aria-labelledby="food-usage-heading">
+    <div>
+      <h2 id="food-usage-heading">Food usage</h2>
+      <p class="muted">References that would be affected by catalog maintenance.</p>
+    </div>
+    <dl class="food-usage-list">
+      <div><dt>Ingredient rows</dt><dd>{{ usage.ingredient_rows }}</dd></div>
+      <div><dt>Recipe versions</dt><dd>{{ usage.recipe_versions }}</dd></div>
+      <div><dt>Recipe families</dt><dd>{{ usage.recipe_families }}</dd></div>
+      <div><dt>Other references</dt><dd>{{ usage.label_photos + usage.active_telegram_sessions }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="form-card food-profile-card">
+    <div class="form-card-heading">
+      <h2>Food details</h2>
+      <p class="muted">Update the name and nutrition values used in recipe calculations.</p>
+    </div>
+    <form method="post" action="/foods/{{ food.id }}" class="food-profile-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <fieldset class="food-form-section">
+        <legend>Food details</legend>
+        <div class="food-meta-grid">
+          <label class="food-name-field">Name <input name="canonical_name" value="{{ food.canonical_name }}" required></label>
+          <label>State
+            <select name="state">
+              {% for state in states %}<option value="{{ state }}" {% if state == food.state.value %}selected{% endif %}>{{ state }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Category
+            <select name="category">
+              {% for category in categories %}
+                <option value="{{ category }}" {% if category == food.category %}selected{% endif %}>{{ category }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="food-emoji-field">Emoji <input name="emoji" value="{{ food.emoji or default_emoji }}"></label>
+          <label class="checkbox-label food-ambiguity-field"><input type="checkbox" name="is_ambiguous" value="true" {% if food.is_ambiguous %}checked{% endif %}> Canonical name needs clarification</label>
+        </div>
+      </fieldset>
+      <fieldset class="food-form-section">
+        <legend>Nutrition per 100 g</legend>
+        <div class="nutrition-field-grid food-detail-nutrition-grid">
+          <label>Calories <input name="kcal_per_100g" value="{{ food.kcal_per_100g }}" inputmode="decimal" required><span class="form-help">kcal</span></label>
+          <label>Protein <input name="protein_per_100g" value="{{ food.protein_per_100g }}" inputmode="decimal" required><span class="form-help">grams</span></label>
+          <label>Fat <input name="fat_per_100g" value="{{ food.fat_per_100g }}" inputmode="decimal" required><span class="form-help">grams</span></label>
+          <label>Carbs <input name="carbs_per_100g" value="{{ food.carbs_per_100g }}" inputmode="decimal" required><span class="form-help">grams</span></label>
+          <label>Fiber <input name="fiber_per_100g" value="{{ food.fiber_per_100g or '' }}" inputmode="decimal"><span class="form-help">grams, optional</span></label>
+        </div>
+      </fieldset>
+      {% if current_user.role.value in ["admin", "member"] %}
+      <footer class="form-actions form-sticky-action"><button type="submit">Save changes</button><span class="visually-hidden" data-submit-status aria-live="polite"></span></footer>
+      {% endif %}
+    </form>
+  </section>
+
+  <section class="panel alias-panel">
+    <div>
+      <h2>Synonyms</h2>
+      <p class="muted">Synonyms help Telegram recipe text resolve to this food.</p>
+    </div>
+    <div class="alias-list">
+    {% for alias in food.aliases %}
+      {% if current_user.role.value in ["admin", "member"] %}
+      <form method="post" action="/foods/{{ food.id }}/aliases/{{ alias.id }}" class="inline-form alias-maintenance-row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Synonym <input name="alias" value="{{ alias.alias }}" required></label>
+        <label>Language <input name="language" value="{{ alias.language or '' }}"></label>
+        <label class="checkbox-label"><input type="checkbox" name="is_default" value="true" {% if alias.is_default %}checked{% endif %}> Default for this exact synonym</label>
+        <label class="checkbox-label"><input type="checkbox" name="is_ambiguous" value="true" {% if alias.is_ambiguous %}checked{% endif %}> Needs clarification</label>
+        <button type="submit" class="secondary">Save synonym</button>
+        <button type="submit" class="secondary danger-button" formaction="/foods/{{ food.id }}/aliases/{{ alias.id }}/delete">Delete</button>
+      </form>
+      {% else %}
+      <p>{{ alias.alias }}{% if alias.language %} ({{ alias.language }}){% endif %}{% if alias.is_default %} · default{% endif %}{% if alias.is_ambiguous %} · ambiguous{% endif %}</p>
+      {% endif %}
+    {% else %}
+      <p>No synonyms.</p>
+    {% endfor %}
+    </div>
+    {% if current_user.role.value in ["admin", "member"] %}
+    <form method="post" action="/foods/{{ food.id }}/aliases" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Synonym <input name="alias" required></label>
+      <label>Language <input name="language"></label>
+      <label class="checkbox-label"><input type="checkbox" name="is_default" value="true"> Default for this exact synonym</label>
+      <label class="checkbox-label"><input type="checkbox" name="is_ambiguous" value="true"> Needs clarification</label>
+      <button type="submit">Add synonym</button>
+    </form>
+    {% endif %}
+  </section>
+
+  {% if recipe_links %}
+  <section class="panel">
+    <h2>Recipe usage</h2>
+    <ul class="alias-list">
+      {% for version, family in recipe_links %}<li><a href="/versions/{{ version.id }}">{{ family.title }} · version {{ version.version_number }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if current_user.role.value in ["admin", "member"] %}
+  <section class="panel danger-zone">
+    <div>
+      <p class="eyebrow">Catalog maintenance</p>
+      <h2>Archive, merge, or delete</h2>
+      <p class="muted">The selected merge target remains authoritative. Existing recipe totals and ingredient snapshots are preserved.</p>
+    </div>
+    {% if predecessor or successor %}
+      <p class="muted">This food belongs to a nutrition revision chain, so it cannot be archived, restored, merged, or permanently deleted.</p>
+    {% else %}
+    {% if food.is_archived %}
+      <form method="post" action="/foods/{{ food.id }}/restore"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Restore food</button></form>
+      <form method="post" action="/foods/{{ food.id }}/delete" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Type <strong>{{ food.canonical_name }}</strong> to permanently delete
+          <input name="confirm_name" autocomplete="off" required>
+        </label>
+        <button type="submit" class="danger-button" {% if usage.total_references %}disabled title="Food still has references"{% endif %}>Delete permanently</button>
+      </form>
+    {% else %}
+      <form method="post" action="/foods/{{ food.id }}/archive"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="secondary">Archive food</button></form>
+    {% endif %}
+    {% if merge_targets %}
+      <details>
+        <summary>Compare possible targets</summary>
+        <div class="table-wrap"><table class="compact-catalog-table">
+          <thead><tr><th>Food</th><th>kcal</th><th>P</th><th>F</th><th>C</th></tr></thead>
+          <tbody>
+            <tr><td><strong>{{ food.canonical_name }} (source)</strong></td><td>{{ food.kcal_per_100g }}</td><td>{{ food.protein_per_100g }}</td><td>{{ food.fat_per_100g }}</td><td>{{ food.carbs_per_100g }}</td></tr>
+            {% for target in merge_targets %}<tr><td>{{ target.canonical_name }}</td><td>{{ target.kcal_per_100g }}</td><td>{{ target.protein_per_100g }}</td><td>{{ target.fat_per_100g }}</td><td>{{ target.carbs_per_100g }}</td></tr>{% endfor %}
+          </tbody>
+        </table></div>
+      </details>
+      <form method="post" action="/foods/{{ food.id }}/merge" class="grid-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Surviving target
+          <select name="target_food_id" required>
+            <option value="">Choose the authoritative food</option>
+            {% for target in merge_targets %}<option value="{{ target.id }}">{{ target.canonical_name }} · {{ target.kcal_per_100g }} kcal</option>{% endfor %}
+          </select>
+        </label>
+        <label>Type <strong>{{ food.canonical_name }}</strong> to confirm the merge
+          <input name="confirm_name" autocomplete="off" required>
+        </label>
+        <button type="submit" class="danger-button">Merge and permanently remove this source</button>
+      </form>
+    {% endif %}
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

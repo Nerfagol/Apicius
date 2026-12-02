@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Privately report a vulnerability
+    url: https://github.com/Nerfagol/Apicius/security/advisories/new
+    about: Use the private form for security-sensitive findings.

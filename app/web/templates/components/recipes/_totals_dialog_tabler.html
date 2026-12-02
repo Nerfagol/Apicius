@@ -1,0 +1,16 @@
+{% macro recipe_totals_dialog(version, dialog_id) -%}
+  {% set title_id = dialog_id|replace("recipe-totals-", "recipe-totals-title-") if dialog_id.startswith("recipe-totals-") else dialog_id ~ "-title" %}
+  <dialog class="recipe-totals-dialog" id="{{ dialog_id }}" data-recipe-totals-dialog aria-labelledby="{{ title_id }}">
+    <div class="card recipe-totals-dialog-content">
+      <div class="card-header"><h2 class="card-title" id="{{ title_id }}">Recipe totals</h2><div class="card-actions"><button type="button" class="btn btn-outline-secondary" data-recipe-totals-close>Close</button></div></div>
+      <div class="card-body"><dl class="recipe-totals-list">
+        <div><dt>Total kcal</dt><dd>{{ "%.0f"|format(version.total_kcal) }}</dd></div>
+        <div><dt>Protein</dt><dd>{{ "%.1f"|format(version.total_protein_g) }} g</dd></div>
+        <div><dt>Fat</dt><dd>{{ "%.1f"|format(version.total_fat_g) }} g</dd></div>
+        <div><dt>Carbs</dt><dd>{{ "%.1f"|format(version.total_carbs_g) }} g</dd></div>
+        {% if version.total_fiber_g is not none %}<div><dt>Fibre</dt><dd>{{ "%.1f"|format(version.total_fiber_g) }} g</dd></div>{% endif %}
+        <div><dt>Final weight</dt><dd>{{ version.final_weight_g }} g</dd></div>
+      </dl></div>
+    </div>
+  </dialog>
+{%- endmacro %}

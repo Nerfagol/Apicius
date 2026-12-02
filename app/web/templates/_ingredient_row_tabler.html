@@ -1,0 +1,115 @@
+{% from "_tabler_icon.html" import tabler_icon %}
+
+{% macro nutrition_value(food, key, mass_g=none) -%}
+  {% if food and mass_g and mass_g|float > 0 %}
+    {% set value = food|attr(key)|float * mass_g|float / 100 %}
+    {{ "%.0f"|format(value) if key == "kcal_per_100g" else ("%.1f"|format(value)).removesuffix(".0") }}
+  {% else %}&mdash;{% endif %}
+{%- endmacro %}
+
+{% macro ingredient_row(ingredient=none, selected_food=none, row_index=none, food_error=none, mass_error=none, template=false) -%}
+  {% set selected_food_id = ingredient.food_item_id if ingredient else none %}
+  {% set raw_text = ingredient.raw_text if ingredient else "" %}
+  {% set external_candidate = ingredient.fatsecret_candidate if ingredient and ingredient.fatsecret_candidate is defined else none %}
+  {% set ingredient_source = ingredient.ingredient_source if ingredient and ingredient.ingredient_source is defined else "local" %}
+  {% set candidate_token = ingredient.fatsecret_candidate_token if ingredient and ingredient.fatsecret_candidate_token is defined else "" %}
+  {% set nutrition_food = selected_food or external_candidate %}
+  {% set control_prefix = "ingredient-" ~ row_index if row_index else "ingredient" %}
+  <div
+    class="list-group-item recipe-ingredient-row"
+    {% if template %}data-template-row{% else %}data-ingredient-row{% endif %}
+    data-ingredient-row-index="{{ row_index or '' }}"
+  >
+    <div
+      class="recipe-ingredient-food food-picker"
+      data-food-picker
+      data-initial-food-id="{{ selected_food_id or '' }}"
+      data-initial-food-name="{{ selected_food.canonical_name if selected_food else '' }}"
+      data-initial-food-emoji="{{ selected_food.emoji if selected_food else '' }}"
+      data-initial-food-category="{{ selected_food.category if selected_food else '' }}"
+      data-initial-food-kcal="{{ selected_food.kcal_per_100g if selected_food else '' }}"
+      data-initial-food-protein="{{ selected_food.protein_per_100g if selected_food else '' }}"
+      data-initial-food-carbs="{{ selected_food.carbs_per_100g if selected_food else '' }}"
+      data-initial-food-fat="{{ selected_food.fat_per_100g if selected_food else '' }}"
+      data-initial-food-fiber="{{ selected_food.fiber_per_100g or '' if selected_food else '' }}"
+      data-initial-food-archived="{{ 'true' if selected_food and selected_food.is_archived else 'false' }}"
+      {% if external_candidate %}
+        data-initial-fatsecret-name="{{ external_candidate.canonical_name }}"
+        data-initial-fatsecret-region="{{ external_candidate.region }}"
+        data-initial-fatsecret-kcal="{{ external_candidate.kcal_per_100g }}"
+        data-initial-fatsecret-protein="{{ external_candidate.protein_per_100g }}"
+        data-initial-fatsecret-carbs="{{ external_candidate.carbs_per_100g }}"
+        data-initial-fatsecret-fat="{{ external_candidate.fat_per_100g }}"
+        data-initial-fatsecret-fiber="{{ external_candidate.fiber_per_100g or '' }}"
+      {% endif %}
+    >
+      <span class="form-label recipe-ingredient-mobile-label">Food</span>
+      <input
+        type="hidden"
+        name="food_item_ids"
+        value="{{ selected_food_id or '' }}"
+        data-food-id
+        data-original-food-id="{{ selected_food_id or '' }}"
+        tabindex="-1"
+        aria-hidden="true"
+        {% if row_index %}id="{{ control_prefix }}-food"{% endif %}
+      >
+      <input type="hidden" name="ingredient_sources" value="{{ ingredient_source }}" data-ingredient-source tabindex="-1" aria-hidden="true">
+      <input type="hidden" name="fatsecret_candidate_tokens" value="{{ candidate_token }}" data-fatsecret-candidate-token tabindex="-1" aria-hidden="true">
+      <input type="hidden" name="raw_texts" value="{{ raw_text }}" data-raw-text-input data-original-raw-text="{{ raw_text }}" tabindex="-1" aria-hidden="true">
+      <button
+        type="button"
+        class="selected-food{% if not selected_food and not external_candidate %} is-empty{% endif %}"
+        data-selected-food
+        data-food-choice
+        data-change-food
+        aria-haspopup="dialog"
+        aria-controls="{{ ingredient_editor_instance_id }}-food-selector"
+        {% if food_error %}aria-invalid="true" aria-describedby="{{ control_prefix }}-food-error"{% endif %}
+      >
+        <span class="avatar avatar-sm" data-selected-food-emoji aria-hidden="true">{{ selected_food.emoji if selected_food else "FS" if external_candidate else "" }}</span>
+        <span class="selected-food-copy text-wrap">
+          <strong class="fw-semibold" data-selected-food-name>{{ selected_food.canonical_name if selected_food else external_candidate.canonical_name if external_candidate else "Choose product" }}</strong>
+          <small class="small text-secondary" data-selected-food-meta>{{ selected_food.category if selected_food else (external_candidate.region ~ " FatSecret") if external_candidate else "Search the local catalogue" }}</small>
+          <span class="badge bg-secondary-lt text-secondary-lt-fg" data-archived-food-badge{% if not selected_food or not selected_food.is_archived %} hidden{% endif %}>Archived</span>
+        </span>
+        <span class="recipe-food-change" data-food-change-label{% if not selected_food and not external_candidate %} hidden{% endif %}>Change</span>
+      </button>
+      {% if food_error %}<div class="invalid-feedback d-block" id="{{ control_prefix }}-food-error">{{ food_error }}</div>{% endif %}
+    </div>
+
+    <div class="recipe-ingredient-amount">
+      <label class="form-label recipe-ingredient-mobile-label" {% if row_index %}for="{{ control_prefix }}-mass"{% endif %}>Amount</label>
+      <div class="input-group input-group-flat">
+        <input
+          class="form-control{% if mass_error %} is-invalid{% endif %}"
+          {% if row_index %}id="{{ control_prefix }}-mass"{% endif %}
+          name="masses_g"
+          value="{% if ingredient %}{{ "%.0f"|format(ingredient.mass_g) if ingredient.mass_g == ingredient.mass_g|int else ingredient.mass_g }}{% endif %}"
+          aria-label="Ingredient amount in grams"
+          inputmode="decimal"
+          type="number"
+          min="0.1"
+          step="0.1"
+          {% if mass_error %}aria-invalid="true" aria-describedby="{{ control_prefix }}-mass-error"{% endif %}
+        >
+        <span class="input-group-text">g</span>
+      </div>
+      {% if mass_error %}<div class="invalid-feedback d-block" id="{{ control_prefix }}-mass-error">{{ mass_error }}</div>{% endif %}
+    </div>
+
+    <div class="recipe-ingredient-nutrition small text-secondary">
+      <div class="recipe-ingredient-metric" data-label="Kcal" aria-label="Calories for this ingredient weight"><span class="recipe-ingredient-desktop-label">Kcal</span><span data-nutrition-kcal>{{ nutrition_value(nutrition_food, "kcal_per_100g", ingredient.mass_g if ingredient else none) }}</span><span class="recipe-ingredient-mobile-label" aria-hidden="true">kcal</span></div>
+      <div class="recipe-ingredient-metric" data-label="Protein" aria-label="Protein for this ingredient weight"><span class="recipe-ingredient-desktop-label">Protein</span><span data-nutrition-protein>{{ nutrition_value(nutrition_food, "protein_per_100g", ingredient.mass_g if ingredient else none) }}</span><span class="recipe-ingredient-mobile-label" aria-hidden="true">P</span></div>
+      <div class="recipe-ingredient-metric" data-label="Fat" aria-label="Fat for this ingredient weight"><span class="recipe-ingredient-desktop-label">Fat</span><span data-nutrition-fat>{{ nutrition_value(nutrition_food, "fat_per_100g", ingredient.mass_g if ingredient else none) }}</span><span class="recipe-ingredient-mobile-label" aria-hidden="true">F</span></div>
+      <div class="recipe-ingredient-metric" data-label="Carbs" aria-label="Carbohydrates for this ingredient weight"><span class="recipe-ingredient-desktop-label">Carbs</span><span data-nutrition-carbs>{{ nutrition_value(nutrition_food, "carbs_per_100g", ingredient.mass_g if ingredient else none) }}</span><span class="recipe-ingredient-mobile-label" aria-hidden="true">C</span></div>
+    </div>
+
+    <div class="recipe-ingredient-actions" data-selected-food-actions>
+      <button class="btn btn-icon btn-ghost-danger recipe-ingredient-delete" type="button" data-remove-ingredient aria-label="Delete ingredient" title="Delete ingredient">
+        {{ tabler_icon("trash") }}
+      </button>
+    </div>
+    <span class="food-search-status visually-hidden" data-food-search-status aria-live="polite"></span>
+  </div>
+{%- endmacro %}
