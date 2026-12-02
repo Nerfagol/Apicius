@@ -1014,6 +1014,7 @@ class FoodSelectorController {
     this.quickButton = panel.querySelector("[data-quick-food-open]");
     this.session = null;
     this.sessionSequence = 0;
+    this.dismissAfterShow = false;
     this.matches = [];
     this.abort = new AbortController();
     const OffcanvasClass = window.tabler?.Offcanvas
@@ -1033,7 +1034,21 @@ class FoodSelectorController {
     this.externalButton?.addEventListener("click", () => this.requestExternal({ explicit: true }), { signal: this.abort.signal });
     this.quickButton?.addEventListener("click", () => this.quickFood.open(), { signal: this.abort.signal });
     this.externalSuggestions?.addEventListener("click", (event) => this.onExternalSuggestionClick(event), { signal: this.abort.signal });
-    this.panel.addEventListener("shown.bs.offcanvas", () => this.focusSearch(), { signal: this.abort.signal });
+    this.panel.addEventListener("hide.bs.offcanvas", (event) => {
+      // Let Tabler finish setting up the focus trap before it tears it down.
+      if (this.panel.classList.contains("showing")) {
+        event.preventDefault();
+        this.dismissAfterShow = true;
+      }
+    }, { signal: this.abort.signal });
+    this.panel.addEventListener("shown.bs.offcanvas", () => {
+      if (this.dismissAfterShow) {
+        this.dismissAfterShow = false;
+        this.offcanvas?.hide();
+      } else {
+        this.focusSearch();
+      }
+    }, { signal: this.abort.signal });
     this.panel.addEventListener("hidden.bs.offcanvas", () => this.finishSession(), { signal: this.abort.signal });
   }
 
@@ -1057,8 +1072,10 @@ class FoodSelectorController {
     this.panel.dataset.activeIngredientRow = row.row.dataset.ingredientRowIndex || "";
     this.search.value = selection?.kind === "local" ? selection.food.name : selection?.name || "";
     this.render();
-    if (this.offcanvas) this.offcanvas.show();
-    else {
+    if (this.offcanvas) {
+      this.offcanvas.show();
+      if (this.panel.classList.contains("showing")) this.panel.focus({ preventScroll: true });
+    } else {
       this.panel.classList.add("show");
       this.panel.removeAttribute("aria-hidden");
     }

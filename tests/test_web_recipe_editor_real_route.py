@@ -8026,6 +8026,31 @@ def test_quick_product_scan_preview_and_processing_recover_after_error(open_auth
             page.screenshot(path=str(folder / "preview-desktop.png"))
 
 
+def test_recipe_ingredient_chooser_accepts_escape_while_opening(open_authenticated_page):
+    page = open_authenticated_page("/recipes/new")
+    add = page.locator("[data-add-ingredient]")
+    chooser = page.locator("[data-food-selector-offcanvas]")
+
+    # Deliver Escape in the same frame as the click, before Tabler finishes showing.
+    assert add.evaluate(
+        """button => {
+            button.focus();
+            button.click();
+            const panel = document.querySelector("[data-food-selector-offcanvas]");
+            const opening = panel.classList.contains("showing");
+            document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {
+                key: "Escape", bubbles: true, cancelable: true
+            }));
+            return opening;
+        }"""
+    )
+
+    expect(chooser).to_be_hidden()
+    expect(page.locator("[data-ingredient-row]")).to_have_count(0)
+    expect(add).to_be_focused()
+    expect(page.locator(".offcanvas-backdrop")).to_have_count(0)
+
+
 @pytest.mark.parametrize("width", EDITOR_VIEWPORTS)
 def test_refined_recipe_creation_empty_entry_and_amount_contributions(open_authenticated_page, width):
     page = open_authenticated_page("/recipes/new", width=width, height=900 if width >= 768 else 844)
