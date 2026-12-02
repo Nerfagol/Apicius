@@ -136,6 +136,33 @@ describe("recipe workspace", () => {
     expect(screen.getByLabelText("Amount (g)")).toHaveValue(25);
     expect(screen.getAllByRole("alert")[0]).toHaveTextContent("Image expired");
   });
+  it("keeps focus on the cooked weight when chooser focus is queued", async () => {
+    render(<RecipeEditor document={page} />);
+    fireEvent.click(screen.getByRole("button", { name: /Add first ingredient/ }));
+    await screen.findByRole("dialog", { name: "Choose Product" });
+
+    const frames: FrameRequestCallback[] = [];
+    const animationFrame = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((callback) => {
+        frames.push(callback);
+        return frames.length;
+      });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: /Rice.*Grains/ }));
+      const cookedWeight = screen.getByLabelText("Cooked recipe weight in grams");
+      cookedWeight.focus();
+      expect(cookedWeight).toHaveFocus();
+
+      expect(frames.length).toBeGreaterThan(0);
+      frames.forEach((callback) => callback(0));
+
+      expect(cookedWeight).toHaveFocus();
+    } finally {
+      animationFrame.mockRestore();
+    }
+  });
+
   it("links positive-grams validation to the form instead of submitting", async () => {
     render(<RecipeEditor document={page} />);
     fireEvent.click(screen.getByRole("button", { name: "Create Recipe" }));

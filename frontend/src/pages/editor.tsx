@@ -227,9 +227,20 @@ function RecipeEditorWorkspace({ document: page }: { document: PageDocument }) {
     trigger.current = event.currentTarget;
     setChooser(id);
   }
-  function closeChooser() {
+  function closeChooserWithFocus(target: () => HTMLElement | null) {
+    const dom = window.document;
+    const previousFocus = dom.activeElement;
     setChooser(null);
-    requestAnimationFrame(() => trigger.current?.focus());
+    requestAnimationFrame(() => {
+      // The dialog can disappear before this callback and the user may already
+      // have moved on to another field.
+      if (dom.activeElement === dom.body || dom.activeElement === previousFocus) {
+        target()?.focus();
+      }
+    });
+  }
+  function closeChooser() {
+    closeChooserWithFocus(() => trigger.current);
   }
   function useFood(food: EditorFood) {
     if (!chooser) return;
@@ -237,9 +248,8 @@ function RecipeEditorWorkspace({ document: page }: { document: PageDocument }) {
     if (food.id && !foods.some((item) => item.id === food.id))
       setFoods((previous) => [...previous, food]);
     const rowId = chooser;
-    setChooser(null);
-    requestAnimationFrame(() =>
-      window.document.getElementById(`mass-${rowId}`)?.focus(),
+    closeChooserWithFocus(() =>
+      window.document.getElementById(`mass-${rowId}`),
     );
   }
   function addIngredient() {
