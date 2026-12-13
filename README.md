@@ -15,9 +15,13 @@ carbohydrates per 100 g of the finished dish. The interface uses the original Fa
 
 ## Quick start
 
-You need Docker Engine 28.0 or newer, or Docker Desktop with that Engine version,
-the Compose v2 plugin, and a Telegram account. The stack targets Linux containers. Building the frontend from source outside
-Docker requires Node.js 22.12 or newer and running Python directly requires Python 3.12 or 3.13.
+Use Bash on Linux or in WSL 2. Install Git, Docker Engine 28.0 or newer
+with the `docker compose` plugin, and Python 3.12 or 3.13 available as `python3`.
+The setup uses Python to generate secrets and look up your Telegram account ID.
+You also need a Telegram account. If you use Docker Desktop, use Linux
+containers, check its Engine version, and enable integration with your WSL
+distribution on Windows. Building the frontend outside Docker requires Node.js
+22.12 or newer.
 
 1. Clone the repository, then copy the example and generate local secrets.
 
@@ -28,7 +32,8 @@ Docker requires Node.js 22.12 or newer and running Python directly requires Pyth
    python3 scripts/generate_secrets.py
    ```
 
-   On Windows, see [configuration file permissions](docs/DEPLOYMENT.md#configuration).
+   If you manage the configuration file from PowerShell, see
+   [configuration file permissions](docs/DEPLOYMENT.md#configuration).
    Copy the generated `SECRET_KEY`, `POSTGRES_PASSWORD`, and
    `POSTGRES_ADMIN_PASSWORD` into `.env`. Keep this file private.
 
@@ -64,9 +69,19 @@ covers provider credentials, billing, attribution and data handling.
 3. Open the saved recipe and choose **Create New Version** to try another
    ratio while keeping the first version available for comparison.
 
-In Telegram, send the title and one ingredient per line, for example `rolled oats
-60 g`, followed by `Final cooked weight: 320 g`. Confirm the ingredients and
-weights in the preview before saving.
+With the shipped starter foods and a 320 g cooked weight, the version history
+shows **129.2 kcal**, **5.3 g protein**, **3.6 g fat**, and **19.8 g carbs** per 100 g.
+
+To try the same recipe in Telegram, paste this as one message and confirm the
+ingredients and weights in the preview before saving.
+
+```text
+Title: Apple porridge
+rolled oats 60 g
+whole milk 200 g
+apple 100 g
+Final weight: 320 g
+```
 
 ## Architecture
 
