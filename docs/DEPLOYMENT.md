@@ -74,10 +74,12 @@ Keep the application on the loopback port and put a TLS reverse proxy in front
 of it. Set `APP_ENV=production` and use your own hostname in
 `APP_BASE_URL=https://recipes.example.com` and
 `APP_ALLOWED_HOSTS=recipes.example.com,127.0.0.1,localhost`.
-Keep `127.0.0.1` in the allowlist for the Compose health check, which requests
-`/ready` from inside the app container. Enable `TRUST_PROXY_HEADERS=true`,
-set `FORWARDED_ALLOW_IPS` to the proxy peer visible from the app container,
-and configure the proxy to replace client-supplied forwarding headers. Production mode requires these settings, Telegram credentials,
+The application automatically allows `localhost` and `127.0.0.1` when
+`APP_ALLOWED_HOSTS` is set. The Compose health check uses `127.0.0.1` to
+request `/ready` from inside the app container. Enable
+`TRUST_PROXY_HEADERS=true`, set `FORWARDED_ALLOW_IPS` to the proxy peer visible
+from the app container, and configure the proxy to replace client-supplied
+forwarding headers. Production mode requires these settings, Telegram credentials,
 an allowlist, and a strong application secret. Prefer keeping the service within
 your household network or VPN when using polling. PostgreSQL has no host port.
 
