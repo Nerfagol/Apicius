@@ -71,12 +71,18 @@ PostgreSQL with the administrator account and coordinate the change with service
 Use Docker Engine 28.0 or newer for loopback-only publication. See the
 [Docker port publishing documentation](https://docs.docker.com/engine/network/port-publishing/).
 Keep the application on the loopback port and put a TLS reverse proxy in front
-of it. Set `APP_ENV=production` and use your own hostname in
-`APP_BASE_URL=https://recipes.example.com` and
-`APP_ALLOWED_HOSTS=recipes.example.com,127.0.0.1,localhost`.
-The application automatically allows `localhost` and `127.0.0.1` when
-`APP_ALLOWED_HOSTS` is set. The Compose health check uses `127.0.0.1` to
-request `/ready` from inside the app container. Enable
+of it. Set these values in `.env` using your own hostname.
+
+```dotenv
+APP_ENV=production
+APP_BASE_URL=https://recipes.example.com
+APP_ALLOWED_HOSTS=recipes.example.com
+```
+
+With this example, the app allows `recipes.example.com`, `localhost`, and
+`127.0.0.1`. The two loopback hosts are added automatically. The Compose
+health check uses `127.0.0.1` to request `/ready` from inside the app container.
+Enable
 `TRUST_PROXY_HEADERS=true`, set `FORWARDED_ALLOW_IPS` to the proxy peer visible
 from the app container, and configure the proxy to replace client-supplied
 forwarding headers. Production mode requires these settings, Telegram credentials,
